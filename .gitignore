@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.wrangler/
+.env
+.env.*
+*.db
+*.db-wal
+*.db-shm
+*.log
+config/*.json
+!config/*.example.json

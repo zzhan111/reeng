@@ -1,0 +1,22 @@
+{
+  "mcp_token": "<GENERATE_32_BYTE_HEX_TOKEN>",
+  "mcp_tokens": {
+    "amp": "<OPTIONAL_SEPARATE_TOKEN_FOR_AMP>",
+    "client_a": "<OPTIONAL_TOKEN_USED_AS_OAUTH_APPROVAL_PASSCODE>"
+  },
+  "host": "127.0.0.1",
+  "port": 8766,
+  "profile": "cloud",
+  "cloud_speaker_write": false,
+  "rate_limit_rpm": 60,
+  "write_rate_limit_rpm": 10,
+  "oauth": {
+    "enabled": true,
+    "label": "client_a",
+    "public_base_url": "https://<your-funnel-host>.ts.net",
+    "redirect_prefixes": [
+      "https://claude.ai/",
+      "https://claude.com/"
+    ]
+  }
+}

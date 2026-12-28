@@ -1,0 +1,6 @@
+{
+  "screen_source": "screenpipe",
+  "sp_url": "http://127.0.0.1:3030/raw_sql",
+  "sp_exe": "<path to screenpipe executable>",
+  "sp_data_dir": "<Screenpipe data folder>"
+}

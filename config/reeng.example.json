@@ -1,0 +1,21 @@
+{
+  "screen_source": "none",
+  "reference_clock": "utc",
+  "ntp_servers": [
+    "time.apple.com",
+    "time.windows.com"
+  ],
+  "display_utc_offset_min": 480,
+  "display_tz_label": "北京时间",
+  "active_model_profile": "default",
+  "model_profiles": {
+    "default": {
+      "llm_model": "inkling-2-mini",
+      "llm_url": "http://127.0.0.1:8080/v1/chat/completions",
+      "llm_backend_tag": "llama.cpp-win-cuda",
+      "asr_model": "sensevoice-small",
+      "ocr_engine": "rapidocr_ppocrv5",
+      "diarize_model": "campplus_zh_cn_16k"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+# Example Cloudflare Tunnel config for ReEng Cloud MCP Gateway
+# Copy to WIN (<REENG_DATA>/cloudflared-mcp.yml) and fill in your tunnel ID & domain.
+tunnel: <YOUR_TUNNEL_ID>
+credentials-file: <YOUR_CLOUDFLARED_DIR>/<YOUR_TUNNEL_ID>.json
+
+ingress:
+  - hostname: mcp.<your-domain>
+    path: ^/(mcp|health)/?$
+    service: http://127.0.0.1:8766
+  - service: http_status:404

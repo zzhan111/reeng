@@ -1,0 +1,9 @@
+{
+  "ssh_host": "<win-ssh-host-alias>",
+  "ssh_hostname": "<optional-tailscale-ip>",
+  "remote_data_dir": "<REENG_DATA on WIN, forward slashes>",
+  "slack_channel": "<SLACK_CHANNEL_ID>",
+  "slack_team": "<SLACK_TEAM_ID>",
+  "cdp_url": "http://127.0.0.1:19825/json/version",
+  "ma_node_bin": ""
+}

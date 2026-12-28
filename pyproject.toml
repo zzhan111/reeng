@@ -1,0 +1,16 @@
+[tool.ruff]
+target-version = "py310"
+line-length = 120
+extend-exclude = ["docs"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "C4", "PIE", "ARG", "BLE"]
+
+[tool.ruff.lint.per-file-ignores]
+# These put the repo's directories on sys.path before they import from them
+"adapters/**/*.py" = ["E402"]
+"core/ingest/reeng_ingest.py" = ["E402"]
+"core/vault/sovereign_vault.py" = ["E402"]
+"adapters/slack_fallback/memo_push.py" = ["E501"]
+"core/ingest/screen_source.py" = ["ARG002"]  # the base class is the 'none' source: its methods ignore their input
+"test_*.py" = ["E402", "ARG"]  # stand-ins take the arguments of what they replace

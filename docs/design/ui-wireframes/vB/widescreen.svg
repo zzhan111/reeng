@@ -1,0 +1,527 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2190" height="1210" viewBox="0 0 2190 1210">
+<rect width="100%" height="100%" fill="#fbfbfc"/>
+<text x="40" y="40" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="20" fill="#1d1d1f" font-weight="700" text-anchor="start">版本 B「场景优先」· 宽屏（≥1100 三区）· 1600×1040</text>
+<text x="40" y="62" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#555a60" font-weight="400" text-anchor="start">场景卡为一级对象；原始片段折叠在场景卡内或经「场景 / 原始片段」切换查看。线稿只表达信息架构，不代表最终配色。</text>
+<rect x="40" y="90" width="1600" height="1040" rx="10" fill="#fff" stroke="#b9bcc2" stroke-width="1.5"/>
+<rect x="54" y="104" width="16" height="16" rx="4" fill="#1d1d1f" stroke="#1d1d1f" stroke-width="1"/>
+<text x="78" y="118" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="15" fill="#1d1d1f" font-weight="700" text-anchor="start">回听</text>
+<text x="116" y="118" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">Recall · 回到某一刻</text>
+<circle cx="270" cy="113" r="4" fill="#3f9f6c" stroke="#3f9f6c" stroke-width="1"/>
+<text x="280" y="117" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">WIN 在线 · 语义缓存 11-28 16:40</text>
+<text x="1626" y="117" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#555a60" font-weight="400" text-anchor="end">?  ⟳  ✕</text>
+<line x1="40" y1="134" x2="1640" y2="134" stroke="#d3d5d9" stroke-width="1"/>
+<rect x="52" y="142" width="300" height="30" rx="6" fill="#f5f5f6" stroke="#d3d5d9" stroke-width="1"/>
+<text x="64" y="162" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#8a8f96" font-weight="400" text-anchor="start">⌕ 搜索原句 / 场景标题 / 待办 / 决定</text>
+<rect x="364" y="142" width="30" height="30" rx="6" fill="#fff" stroke="#d3d5d9" stroke-width="1"/>
+<text x="379" y="162" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#555a60" font-weight="400" text-anchor="middle">‹</text>
+<rect x="396" y="142" width="150" height="30" rx="6" fill="#fff" stroke="#d3d5d9" stroke-width="1"/>
+<text x="471" y="162" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#1d1d1f" font-weight="400" text-anchor="middle">11 月 28 日 周六</text>
+<rect x="548" y="142" width="30" height="30" rx="6" fill="#fff" stroke="#d3d5d9" stroke-width="1"/>
+<text x="563" y="162" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#555a60" font-weight="400" text-anchor="middle">›</text>
+<rect x="592" y="142" width="70" height="30" rx="6" fill="#e4ecfb" stroke="#3b6fd8" stroke-width="1"/>
+<text x="627.0" y="162" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#3b6fd8" font-weight="400" text-anchor="middle">全部</text>
+<rect x="662" y="142" width="70" height="30" rx="0" fill="#fff" stroke="#d3d5d9" stroke-width="1"/>
+<text x="697.0" y="162" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="middle">麦克风</text>
+<rect x="732" y="142" width="70" height="30" rx="6" fill="#fff" stroke="#d3d5d9" stroke-width="1"/>
+<text x="767.0" y="162" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="middle">系统声</text>
+<rect x="818" y="149" width="16" height="16" rx="3" fill="#fff" stroke="#8a8f96" stroke-width="1"/>
+<text x="840" y="162" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">仅看有字</text>
+<rect x="922" y="149" width="16" height="16" rx="3" fill="#3b6fd8" stroke="#3b6fd8" stroke-width="1"/>
+<text x="925" y="162" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#fff" font-weight="700" text-anchor="start">✓</text>
+<text x="944" y="162" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#1d1d1f" font-weight="600" text-anchor="start">隐藏噪音与媒体</text>
+<circle cx="1052" cy="156" r="10" fill="#d9381e" stroke="#d9381e" stroke-width="1"/>
+<text x="1052" y="160.5" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">9</text>
+<line x1="40" y1="180" x2="1640" y2="180" stroke="#d3d5d9" stroke-width="1"/>
+<line x1="268" y1="180" x2="268" y2="1066" stroke="#d3d5d9" stroke-width="1"/>
+<text x="56" y="208" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="700" text-anchor="start">2026 年 11 月</text>
+<text x="64" y="234" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#8a8f96" font-weight="400" text-anchor="middle">一</text>
+<text x="93" y="234" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#8a8f96" font-weight="400" text-anchor="middle">二</text>
+<text x="122" y="234" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#8a8f96" font-weight="400" text-anchor="middle">三</text>
+<text x="151" y="234" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#8a8f96" font-weight="400" text-anchor="middle">四</text>
+<text x="180" y="234" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#8a8f96" font-weight="400" text-anchor="middle">五</text>
+<text x="209" y="234" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#8a8f96" font-weight="400" text-anchor="middle">六</text>
+<text x="238" y="234" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#8a8f96" font-weight="400" text-anchor="middle">日</text>
+<text x="238" y="258" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#1d1d1f" font-weight="400" text-anchor="middle">1</text>
+<text x="64" y="286" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#1d1d1f" font-weight="400" text-anchor="middle">2</text>
+<text x="93" y="286" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#1d1d1f" font-weight="400" text-anchor="middle">3</text>
+<text x="122" y="286" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#1d1d1f" font-weight="400" text-anchor="middle">4</text>
+<text x="151" y="286" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#1d1d1f" font-weight="400" text-anchor="middle">5</text>
+<text x="180" y="286" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#1d1d1f" font-weight="400" text-anchor="middle">6</text>
+<text x="209" y="286" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#1d1d1f" font-weight="400" text-anchor="middle">7</text>
+<text x="238" y="286" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#1d1d1f" font-weight="400" text-anchor="middle">8</text>
+<text x="64" y="314" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#1d1d1f" font-weight="400" text-anchor="middle">9</text>
+<text x="93" y="314" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#1d1d1f" font-weight="400" text-anchor="middle">10</text>
+<text x="122" y="314" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#1d1d1f" font-weight="400" text-anchor="middle">11</text>
+<text x="151" y="314" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#1d1d1f" font-weight="400" text-anchor="middle">12</text>
+<text x="180" y="314" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#1d1d1f" font-weight="400" text-anchor="middle">13</text>
+<text x="209" y="314" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#1d1d1f" font-weight="400" text-anchor="middle">14</text>
+<text x="238" y="314" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#1d1d1f" font-weight="400" text-anchor="middle">15</text>
+<text x="64" y="342" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#1d1d1f" font-weight="400" text-anchor="middle">16</text>
+<text x="93" y="342" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#1d1d1f" font-weight="400" text-anchor="middle">17</text>
+<text x="122" y="342" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#1d1d1f" font-weight="400" text-anchor="middle">18</text>
+<text x="151" y="342" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#1d1d1f" font-weight="400" text-anchor="middle">19</text>
+<text x="180" y="342" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#1d1d1f" font-weight="400" text-anchor="middle">20</text>
+<text x="209" y="342" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#1d1d1f" font-weight="400" text-anchor="middle">21</text>
+<text x="238" y="342" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#1d1d1f" font-weight="400" text-anchor="middle">22</text>
+<text x="64" y="370" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#1d1d1f" font-weight="400" text-anchor="middle">23</text>
+<text x="93" y="370" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#1d1d1f" font-weight="400" text-anchor="middle">24</text>
+<circle cx="93" cy="376" r="1.6" fill="#555a60" stroke="#555a60" stroke-width="1"/>
+<text x="122" y="370" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#1d1d1f" font-weight="400" text-anchor="middle">25</text>
+<circle cx="122" cy="376" r="1.6" fill="#555a60" stroke="#555a60" stroke-width="1"/>
+<text x="151" y="370" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#1d1d1f" font-weight="400" text-anchor="middle">26</text>
+<circle cx="151" cy="376" r="1.6" fill="#555a60" stroke="#555a60" stroke-width="1"/>
+<text x="180" y="370" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#1d1d1f" font-weight="400" text-anchor="middle">27</text>
+<circle cx="180" cy="376" r="1.6" fill="#555a60" stroke="#555a60" stroke-width="1"/>
+<circle cx="209" cy="366" r="12" fill="#3b6fd8" stroke="#3b6fd8" stroke-width="1"/>
+<text x="209" y="370" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#fff" font-weight="700" text-anchor="middle">28</text>
+<text x="238" y="370" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#1d1d1f" font-weight="400" text-anchor="middle">29</text>
+<circle cx="238" cy="376" r="1.6" fill="#555a60" stroke="#555a60" stroke-width="1"/>
+<text x="56" y="420" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#8a8f96" font-weight="400" text-anchor="start">日历区域不变（区域 4）</text>
+<text x="56" y="438" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#8a8f96" font-weight="400" text-anchor="start">不新增侧栏，语义内容只进区域 6 / 7</text>
+<text x="282" y="202" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">今天 · 7 个场景（2 个低价值已隐藏）· 有声 6 时 12 分</text>
+<rect x="285" y="214" width="5" height="8" rx="2.5" fill="#555a60" stroke="#555a60" stroke-width="1"/>
+<path d="M283,219 Q287.5,226 292,219" fill="none" stroke="#555a60" stroke-width="1.2"/>
+<line x1="287.5" y1="224" x2="287.5" y2="226" stroke="#555a60" stroke-width="1.2"/>
+<rect x="282" y="233" width="11" height="7" rx="1" fill="none" stroke="#555a60" stroke-width="1.2"/>
+<line x1="285" y1="243" x2="290" y2="243" stroke="#555a60" stroke-width="1.2"/>
+<rect x="302" y="214" width="1324" height="12" rx="2" fill="#f5f5f6" stroke="none" stroke-width="1"/>
+<rect x="302" y="232" width="1324" height="12" rx="2" fill="#f5f5f6" stroke="none" stroke-width="1"/>
+<rect x="800.155" y="214" width="2.7583333333334394" height="12" rx="1" fill="#555a60" stroke="none" stroke-width="1"/>
+<rect x="826.0833333333334" y="214" width="66.19999999999993" height="12" rx="1" fill="#555a60" stroke="none" stroke-width="1"/>
+<rect x="826.0833333333334" y="232" width="66.19999999999993" height="12" rx="1" fill="#a9adb3" stroke="none" stroke-width="1"/>
+<rect x="922.625" y="232" width="39.72000000000003" height="12" rx="1" fill="#a9adb3" stroke="none" stroke-width="1"/>
+<rect x="982.205" y="214" width="41.375" height="12" rx="1" fill="#555a60" stroke="none" stroke-width="1"/>
+<rect x="1083.7116666666666" y="214" width="33.65166666666664" height="12" rx="1" fill="#555a60" stroke="none" stroke-width="1"/>
+<rect x="1083.7116666666666" y="232" width="33.65166666666664" height="12" rx="1" fill="#a9adb3" stroke="none" stroke-width="1"/>
+<rect x="1147.705" y="214" width="10.48166666666657" height="12" rx="1" fill="#555a60" stroke="none" stroke-width="1"/>
+<rect x="1189.08" y="214" width="32.54833333333363" height="12" rx="1" fill="#555a60" stroke="none" stroke-width="1"/>
+<rect x="1189.08" y="232" width="32.54833333333363" height="12" rx="1" fill="#a9adb3" stroke="none" stroke-width="1"/>
+<rect x="1019.1666666666666" y="210" width="220.66666666666686" height="38" rx="3" fill="none" stroke="#3b6fd8" stroke-width="1.5"/>
+<text x="302.0" y="262" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="10" fill="#8a8f96" font-weight="400" text-anchor="middle">00</text>
+<text x="467.5" y="262" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="10" fill="#8a8f96" font-weight="400" text-anchor="middle">03</text>
+<text x="633.0" y="262" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="10" fill="#8a8f96" font-weight="400" text-anchor="middle">06</text>
+<text x="798.5" y="262" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="10" fill="#8a8f96" font-weight="400" text-anchor="middle">09</text>
+<text x="964.0" y="262" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="10" fill="#8a8f96" font-weight="400" text-anchor="middle">12</text>
+<text x="1129.5" y="262" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="10" fill="#8a8f96" font-weight="400" text-anchor="middle">15</text>
+<text x="1295.0" y="262" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="10" fill="#8a8f96" font-weight="400" text-anchor="middle">18</text>
+<text x="1460.5" y="262" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="10" fill="#8a8f96" font-weight="400" text-anchor="middle">21</text>
+<text x="1626.0" y="262" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="10" fill="#8a8f96" font-weight="400" text-anchor="middle">24</text>
+<text x="282" y="290" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="700" text-anchor="start">细看 13:00 – 17:00</text>
+<text x="412" y="290" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#8a8f96" font-weight="400" text-anchor="start">顶边细线 = 场景范围，刻痕 = 场景分隔；悬停提示改为「类型 · 标题 · 待办数」</text>
+<rect x="1440" y="276" width="60" height="24" rx="5" fill="#fff" stroke="#d3d5d9" stroke-width="1"/>
+<text x="1470" y="292" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#555a60" font-weight="400" text-anchor="middle">1 小时</text>
+<rect x="1502" y="276" width="60" height="24" rx="5" fill="#e4ecfb" stroke="#3b6fd8" stroke-width="1"/>
+<text x="1532" y="292" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#3b6fd8" font-weight="400" text-anchor="middle">4 小时</text>
+<rect x="1564" y="276" width="60" height="24" rx="5" fill="#fff" stroke="#d3d5d9" stroke-width="1"/>
+<text x="1594" y="292" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#555a60" font-weight="400" text-anchor="middle">全天</text>
+<text x="306.0" y="318" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="10" fill="#8a8f96" font-weight="400" text-anchor="middle">13:00</text>
+<line x1="306.0" y1="322" x2="306.0" y2="420" stroke="#eceef1" stroke-width="1"/>
+<text x="636.0" y="318" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="10" fill="#8a8f96" font-weight="400" text-anchor="middle">14:00</text>
+<line x1="636.0" y1="322" x2="636.0" y2="420" stroke="#eceef1" stroke-width="1"/>
+<text x="966.0" y="318" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="10" fill="#8a8f96" font-weight="400" text-anchor="middle">15:00</text>
+<line x1="966.0" y1="322" x2="966.0" y2="420" stroke="#eceef1" stroke-width="1"/>
+<text x="1296.0" y="318" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="10" fill="#8a8f96" font-weight="400" text-anchor="middle">16:00</text>
+<line x1="1296.0" y1="322" x2="1296.0" y2="420" stroke="#eceef1" stroke-width="1"/>
+<text x="1626.0" y="318" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="10" fill="#8a8f96" font-weight="400" text-anchor="middle">17:00</text>
+<line x1="1626.0" y1="322" x2="1626.0" y2="420" stroke="#eceef1" stroke-width="1"/>
+<rect x="306.0" y="330" width="27.5" height="3" rx="1" fill="#8a8f96" stroke="none" stroke-width="1" opacity="0.55"/>
+<line x1="306.0" y1="326" x2="306.0" y2="340" stroke="#8a8f96" stroke-width="1.5"/>
+<line x1="333.5" y1="326" x2="333.5" y2="340" stroke="#8a8f96" stroke-width="1.5"/>
+<rect x="691.0" y="330" width="203.5" height="3" rx="1" fill="#3b6fd8" stroke="none" stroke-width="1" opacity="0.55"/>
+<line x1="691.0" y1="326" x2="691.0" y2="340" stroke="#3b6fd8" stroke-width="1.5"/>
+<line x1="894.5" y1="326" x2="894.5" y2="340" stroke="#3b6fd8" stroke-width="1.5"/>
+<rect x="1076.0" y="330" width="60.5" height="3" rx="1" fill="#555a60" stroke="none" stroke-width="1" opacity="0.55"/>
+<line x1="1076.0" y1="326" x2="1076.0" y2="340" stroke="#555a60" stroke-width="1.5"/>
+<line x1="1136.5" y1="326" x2="1136.5" y2="340" stroke="#555a60" stroke-width="1.5"/>
+<rect x="1323.5" y="330" width="192.5" height="3" rx="1" fill="#3b6fd8" stroke="none" stroke-width="1" opacity="0.55"/>
+<line x1="1323.5" y1="326" x2="1323.5" y2="340" stroke="#3b6fd8" stroke-width="1.5"/>
+<line x1="1516.0" y1="326" x2="1516.0" y2="340" stroke="#3b6fd8" stroke-width="1.5"/>
+<rect x="287" y="348" width="5" height="8" rx="2.5" fill="#555a60" stroke="#555a60" stroke-width="1"/>
+<path d="M285,353 Q289.5,360 294,353" fill="none" stroke="#555a60" stroke-width="1.2"/>
+<line x1="289.5" y1="358" x2="289.5" y2="360" stroke="#555a60" stroke-width="1.2"/>
+<rect x="284" y="387" width="11" height="7" rx="1" fill="none" stroke="#555a60" stroke-width="1.2"/>
+<line x1="287" y1="397" x2="292" y2="397" stroke="#555a60" stroke-width="1.2"/>
+<rect x="306" y="344" width="1320" height="28" rx="3" fill="#f5f5f6" stroke="none" stroke-width="1"/>
+<rect x="306" y="382" width="1320" height="28" rx="3" fill="#f5f5f6" stroke="none" stroke-width="1"/>
+<rect x="306.0" y="347" width="27.5" height="22" rx="3" fill="#fff" stroke="#8a8f96" stroke-width="1" stroke-dasharray="2 2"/>
+<rect x="691.0" y="347" width="102.5" height="22" rx="3" fill="#7c8189" stroke="none" stroke-width="1"/>
+<rect x="801.0" y="347" width="91.5" height="22" rx="3" fill="#7c8189" stroke="none" stroke-width="1"/>
+<rect x="691.0" y="385" width="102.5" height="22" rx="3" fill="#c4c8ce" stroke="none" stroke-width="1"/>
+<rect x="801.0" y="385" width="91.5" height="22" rx="3" fill="#c4c8ce" stroke="none" stroke-width="1"/>
+<rect x="1076.0" y="347" width="58.5" height="22" rx="3" fill="#7c8189" stroke="none" stroke-width="1"/>
+<rect x="1323.5" y="347" width="179.5" height="22" rx="3" fill="#7c8189" stroke="none" stroke-width="1"/>
+<rect x="1323.5" y="385" width="179.5" height="22" rx="3" fill="#c4c8ce" stroke="none" stroke-width="1"/>
+<rect x="1505.0" y="347" width="11.0" height="22" rx="3" fill="#fff" stroke="#3b6fd8" stroke-width="1" stroke-dasharray="3 2"/>
+<line x1="812.0" y1="326" x2="812.0" y2="416" stroke="#3b6fd8" stroke-width="2"/>
+<rect x="906.5" y="346" width="300" height="46" rx="6" fill="#1d1d1f" stroke="#1d1d1f" stroke-width="1"/>
+<text x="916.5" y="364" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#fff" font-weight="600" text-anchor="start">通话 · 确认第二档报价单与下周三安装交付</text>
+<text x="916.5" y="382" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#d9dbe0" font-weight="400" text-anchor="start">14:10–14:47 · 2 待办 · 1 决定 · 1 待确认</text>
+<circle cx="689.0" cy="326" r="10" fill="#d9381e" stroke="#d9381e" stroke-width="1"/>
+<text x="689.0" y="330.5" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">8</text>
+<line x1="40" y1="442" x2="1640" y2="442" stroke="#eceef1" stroke-width="1"/>
+<rect x="282" y="452" width="210" height="28" rx="6" fill="#fff" stroke="#d3d5d9" stroke-width="1"/>
+<rect x="282" y="452" width="105" height="28" rx="6" fill="#e4ecfb" stroke="#3b6fd8" stroke-width="1"/>
+<text x="334" y="471" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#3b6fd8" font-weight="700" text-anchor="middle">场景 · 7</text>
+<text x="439" y="471" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="middle">原始片段 · 14</text>
+<text x="642" y="471" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#555a60" font-weight="400" text-anchor="end">早→晚 ⇅</text>
+<circle cx="504" cy="466" r="10" fill="#d9381e" stroke="#d9381e" stroke-width="1"/>
+<text x="504" y="470.5" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">1</text>
+<rect x="282" y="488" width="360" height="76" rx="8" fill="#fff" stroke="#d3d5d9" stroke-width="1"/>
+<rect x="297" y="498" width="5" height="8" rx="2.5" fill="#555a60" stroke="#555a60" stroke-width="1"/>
+<path d="M295,503 Q299.5,510 304,503" fill="none" stroke="#555a60" stroke-width="1.2"/>
+<line x1="299.5" y1="508" x2="299.5" y2="510" stroke="#555a60" stroke-width="1.2"/>
+<text x="312" y="509" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="700" text-anchor="start">09:02 – 09:05</text>
+<rect x="414.64" y="496" width="34" height="17" rx="8.5" fill="#fff" stroke="#1d1d1f" stroke-width="1"/>
+<text x="420.64" y="508.46" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#1d1d1f" font-weight="400" text-anchor="start">口述</text>
+<text x="630" y="509" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="end">3 分</text>
+<text x="294" y="532" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="14" fill="#1d1d1f" font-weight="700" text-anchor="start">提醒：周五前把报价单发客户 A</text>
+<text x="294" y="554" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">1 待办</text>
+<rect x="282" y="570" width="360" height="76" rx="8" fill="#fff" stroke="#d3d5d9" stroke-width="1"/>
+<rect x="297" y="580" width="5" height="8" rx="2.5" fill="#555a60" stroke="#555a60" stroke-width="1"/>
+<path d="M295,585 Q299.5,592 304,585" fill="none" stroke="#555a60" stroke-width="1.2"/>
+<line x1="299.5" y1="590" x2="299.5" y2="592" stroke="#555a60" stroke-width="1.2"/>
+<rect x="310" y="581" width="11" height="7" rx="1" fill="none" stroke="#555a60" stroke-width="1.2"/>
+<line x1="313" y1="591" x2="318" y2="591" stroke="#555a60" stroke-width="1.2"/>
+<text x="328" y="591" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="700" text-anchor="start">09:30 – 10:42</text>
+<rect x="430.64" y="578" width="34" height="17" rx="8.5" fill="#fff" stroke="#1d1d1f" stroke-width="1"/>
+<text x="436.64" y="590.46" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#1d1d1f" font-weight="400" text-anchor="start">会议</text>
+<text x="630" y="591" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="end">1 时 12 分</text>
+<text x="294" y="614" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="14" fill="#1d1d1f" font-weight="700" text-anchor="start">产品评审：二期排期与灰度方案</text>
+<text x="294" y="636" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">3 待办 · 2 决定</text>
+<circle cx="399.03999999999996" cy="632" r="3.5" fill="#d9901a" stroke="#d9901a" stroke-width="1"/>
+<text x="407.03999999999996" y="636" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#d9901a" font-weight="600" text-anchor="start">1 待确认</text>
+<rect x="282" y="652" width="360" height="30" rx="8" fill="#f5f5f6" stroke="none" stroke-width="1"/>
+<text x="294" y="672" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#8a8f96" font-weight="400" text-anchor="start">已隐藏 2 个低价值场景：网课 43 分 · 背景噪音 45 分  ▸ 显示</text>
+<circle cx="628" cy="667" r="10" fill="#d9381e" stroke="#d9381e" stroke-width="1"/>
+<text x="628" y="671.5" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">10</text>
+<rect x="282" y="688" width="360" height="150" rx="8" fill="#e4ecfb" stroke="#e4ecfb" stroke-width="1"/>
+<rect x="282" y="696" width="3" height="134" rx="1.5" fill="#3b6fd8" stroke="none" stroke-width="1"/>
+<rect x="297" y="698" width="5" height="8" rx="2.5" fill="#3b6fd8" stroke="#3b6fd8" stroke-width="1"/>
+<path d="M295,703 Q299.5,710 304,703" fill="none" stroke="#3b6fd8" stroke-width="1.2"/>
+<line x1="299.5" y1="708" x2="299.5" y2="710" stroke="#3b6fd8" stroke-width="1.2"/>
+<rect x="310" y="699" width="11" height="7" rx="1" fill="none" stroke="#3b6fd8" stroke-width="1.2"/>
+<line x1="313" y1="709" x2="318" y2="709" stroke="#3b6fd8" stroke-width="1.2"/>
+<text x="328" y="709" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="700" text-anchor="start">14:10 – 14:47</text>
+<rect x="430.64" y="696" width="34" height="17" rx="8.5" fill="#fff" stroke="#1d1d1f" stroke-width="1"/>
+<text x="436.64" y="708.46" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#1d1d1f" font-weight="400" text-anchor="start">通话</text>
+<text x="630" y="709" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="end">37 分</text>
+<text x="294" y="732" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="14" fill="#1d1d1f" font-weight="700" text-anchor="start">确认第二档报价单与下周三安装交付</text>
+<text x="294" y="754" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">2 待办 · 1 决定 · 2 承诺</text>
+<circle cx="456.64" cy="750" r="3.5" fill="#d9901a" stroke="#d9901a" stroke-width="1"/>
+<text x="464.64" y="754" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#d9901a" font-weight="600" text-anchor="start">1 待确认</text>
+<line x1="294" y1="766" x2="630" y2="766" stroke="#c9d6f3" stroke-width="1"/>
+<text x="294" y="784" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#8a8f96" font-weight="400" text-anchor="start">原始片段 · 2（次级，点开即按物理片段播放）</text>
+<text x="298" y="805" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="10" fill="#8a8f96" font-weight="400" text-anchor="start">▸</text>
+<rect x="313" y="795" width="5" height="8" rx="2.5" fill="#8a8f96" stroke="#8a8f96" stroke-width="1"/>
+<path d="M311,800 Q315.5,807 320,800" fill="none" stroke="#8a8f96" stroke-width="1.2"/>
+<line x1="315.5" y1="805" x2="315.5" y2="807" stroke="#8a8f96" stroke-width="1.2"/>
+<rect x="324" y="796" width="11" height="7" rx="1" fill="none" stroke="#8a8f96" stroke-width="1.2"/>
+<line x1="327" y1="806" x2="332" y2="806" stroke="#8a8f96" stroke-width="1.2"/>
+<text x="342" y="806" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#555a60" font-weight="400" text-anchor="start">14:10–14:29 · 19 分</text>
+<text x="460" y="806" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#8a8f96" font-weight="400" text-anchor="start">第二档的话安装费…</text>
+<text x="298" y="827" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="10" fill="#8a8f96" font-weight="400" text-anchor="start">▸</text>
+<rect x="313" y="817" width="5" height="8" rx="2.5" fill="#8a8f96" stroke="#8a8f96" stroke-width="1"/>
+<path d="M311,822 Q315.5,829 320,822" fill="none" stroke="#8a8f96" stroke-width="1.2"/>
+<line x1="315.5" y1="827" x2="315.5" y2="829" stroke="#8a8f96" stroke-width="1.2"/>
+<rect x="324" y="818" width="11" height="7" rx="1" fill="none" stroke="#8a8f96" stroke-width="1.2"/>
+<line x1="327" y1="828" x2="332" y2="828" stroke="#8a8f96" stroke-width="1.2"/>
+<text x="342" y="828" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#555a60" font-weight="400" text-anchor="start">14:30–14:47 · 17 分</text>
+<text x="460" y="828" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#8a8f96" font-weight="400" text-anchor="start">运输那边我再确认…</text>
+<circle cx="268" cy="728" r="10" fill="#d9381e" stroke="#d9381e" stroke-width="1"/>
+<text x="268" y="732.5" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">2</text>
+<circle cx="268" cy="808" r="10" fill="#d9381e" stroke="#d9381e" stroke-width="1"/>
+<text x="268" y="812.5" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">3</text>
+<rect x="282" y="844" width="360" height="76" rx="8" fill="#fff" stroke="#d3d5d9" stroke-width="1"/>
+<rect x="297" y="854" width="5" height="8" rx="2.5" fill="#555a60" stroke="#555a60" stroke-width="1"/>
+<path d="M295,859 Q299.5,866 304,859" fill="none" stroke="#555a60" stroke-width="1.2"/>
+<line x1="299.5" y1="864" x2="299.5" y2="866" stroke="#555a60" stroke-width="1.2"/>
+<text x="312" y="865" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="700" text-anchor="start">15:20 – 15:31</text>
+<rect x="414.64" y="852" width="34" height="17" rx="8.5" fill="#fff" stroke="#1d1d1f" stroke-width="1"/>
+<text x="420.64" y="864.46" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#1d1d1f" font-weight="400" text-anchor="start">交谈</text>
+<text x="630" y="865" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="end">11 分</text>
+<text x="294" y="888" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="14" fill="#1d1d1f" font-weight="700" text-anchor="start">工位碰头：样板颜色先定浅灰</text>
+<text x="294" y="910" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">1 待办</text>
+<rect x="282" y="926" width="360" height="76" rx="8" fill="#fff" stroke="#3b6fd8" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="297" y="936" width="5" height="8" rx="2.5" fill="#555a60" stroke="#555a60" stroke-width="1"/>
+<path d="M295,941 Q299.5,948 304,941" fill="none" stroke="#555a60" stroke-width="1.2"/>
+<line x1="299.5" y1="946" x2="299.5" y2="948" stroke="#555a60" stroke-width="1.2"/>
+<rect x="310" y="937" width="11" height="7" rx="1" fill="none" stroke="#555a60" stroke-width="1.2"/>
+<line x1="313" y1="947" x2="318" y2="947" stroke="#555a60" stroke-width="1.2"/>
+<text x="328" y="947" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="700" text-anchor="start">16:05 –   …  </text>
+<rect x="430.64" y="934" width="85.48" height="17" rx="8.5" fill="#fff" stroke="#3b6fd8" stroke-width="1" stroke-dasharray="3 2"/>
+<text x="436.64" y="946.46" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#3b6fd8" font-weight="400" text-anchor="start">会议 · 进行中</text>
+<text x="630" y="947" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="end">35 分+</text>
+<text x="294" y="970" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="14" fill="#555a60" font-weight="400" text-anchor="start">那我们先过一下第三季度的投放数据…</text>
+<text x="294" y="992" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">简报待场景封口后生成（静默 ≥5 分）</text>
+<circle cx="268" cy="966" r="10" fill="#d9381e" stroke="#d9381e" stroke-width="1"/>
+<text x="268" y="970.5" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">11</text>
+<rect x="648" y="446" width="1" height="612" rx="0" fill="#d3d5d9" stroke="none" stroke-width="1"/>
+<text x="660" y="472" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#555a60" font-weight="600" text-anchor="start">14:10 – 14:47 · 37 分</text>
+<rect x="804" y="458" width="34" height="17" rx="8.5" fill="#fff" stroke="#1d1d1f" stroke-width="1"/>
+<text x="810" y="470.46" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#1d1d1f" font-weight="400" text-anchor="start">通话</text>
+<text x="846" y="473" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="15" fill="#1d1d1f" font-weight="700" text-anchor="start">确认第二档报价单与下周三安装交付</text>
+<text x="1536" y="472" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="end">16 句 · 2 人</text>
+<rect x="1548" y="460" width="14" height="14" rx="3" fill="#3b6fd8" stroke="#3b6fd8" stroke-width="1"/>
+<text x="1551" y="472" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="10" fill="#fff" font-weight="700" text-anchor="start">✓</text>
+<text x="1568" y="472" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">跟随</text>
+<line x1="654" y1="494" x2="1626" y2="494" stroke="#d3d5d9" stroke-width="1"/>
+<rect x="654" y="500" width="972" height="212" rx="8" fill="#f5f5f6" stroke="#d3d5d9" stroke-width="1"/>
+<text x="666" y="522" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="700" text-anchor="start">▾ 场景简报</text>
+<circle cx="762" cy="518" r="10" fill="#d9381e" stroke="#d9381e" stroke-width="1"/>
+<text x="762" y="522.5" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">4</text>
+<text x="786" y="522" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#8a8f96" font-weight="400" text-anchor="start">参与者</text>
+<rect x="830" y="509" width="23" height="18" rx="9.0" fill="#fff" stroke="#1d1d1f" stroke-width="1"/>
+<text x="836" y="521.96" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#1d1d1f" font-weight="400" text-anchor="start">我</text>
+<rect x="859" y="509" width="177.43999999999997" height="18" rx="9.0" fill="#fff" stroke="#d3d5d9" stroke-width="1" stroke-dasharray="3 2"/>
+<text x="865" y="521.96" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#555a60" font-weight="400" text-anchor="start">说话人 2 · 报价对接人  ✎ 认领</text>
+<text x="1614" y="522" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#8a8f96" font-weight="400" text-anchor="end">修正类型    重抽    🔒 本地私密锁</text>
+<circle cx="1446" cy="518" r="10" fill="#d9381e" stroke="#d9381e" stroke-width="1"/>
+<text x="1446" y="522.5" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">7</text>
+<line x1="666" y1="532" x2="1614" y2="532" stroke="#d3d5d9" stroke-width="1"/>
+<text x="668" y="552" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#8a8f96" font-weight="700" text-anchor="start">要点</text>
+<text x="668" y="572" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="400" text-anchor="start">• 确认第二档方案安装费含税、运输费另算（约 200 元）。</text>
+<rect x="680" y="580" width="58.96" height="18" rx="9" fill="#fff" stroke="#3b6fd8" stroke-width="1" stroke-dasharray="3 2"/>
+<path d="M687,585 L692,589 L687,593 Z" fill="#3b6fd8"/>
+<text x="695" y="593" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#3b6fd8" font-weight="500" text-anchor="start">≈14:10</text>
+<rect x="744.96" y="580" width="52.8" height="18" rx="9" fill="#fff" stroke="#3b6fd8" stroke-width="1"/>
+<path d="M751.96,585 L756.96,589 L751.96,593 Z" fill="#3b6fd8"/>
+<text x="759.96" y="593" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#3b6fd8" font-weight="500" text-anchor="start">14:31</text>
+<circle cx="808.96" cy="589" r="10" fill="#d9381e" stroke="#d9381e" stroke-width="1"/>
+<text x="808.96" y="593.5" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">5</text>
+<text x="668" y="622" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="400" text-anchor="start">• 双方敲定按第二档执行，下周三下午排期安装，并同步寄送颜色样板。</text>
+<rect x="680" y="630" width="52.8" height="18" rx="9" fill="#fff" stroke="#3b6fd8" stroke-width="1"/>
+<path d="M687,635 L692,639 L687,643 Z" fill="#3b6fd8"/>
+<text x="695" y="643" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#3b6fd8" font-weight="500" text-anchor="start">14:31</text>
+<text x="668" y="670" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#8a8f96" font-weight="700" text-anchor="start">未决问题</text>
+<rect x="668" y="678" width="444" height="26" rx="5" fill="#fff" stroke="#d9901a" stroke-width="1" stroke-dasharray="4 3"/>
+<circle cx="679" cy="691" r="3.5" fill="#d9901a" stroke="#d9901a" stroke-width="1"/>
+<text x="688" y="695" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#1d1d1f" font-weight="400" text-anchor="start">运输费精确金额待对方再确认</text>
+<text x="864" y="695" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#d9901a" font-weight="600" text-anchor="start">待确认</text>
+<rect x="912" y="682" width="52.8" height="18" rx="9" fill="#fff" stroke="#3b6fd8" stroke-width="1"/>
+<path d="M919,687 L924,691 L919,695 Z" fill="#3b6fd8"/>
+<text x="927" y="695" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#3b6fd8" font-weight="500" text-anchor="start">14:31</text>
+<text x="998" y="695" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#3f9f6c" font-weight="500" text-anchor="start">✓ 确认</text>
+<text x="1044" y="695" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#8a8f96" font-weight="500" text-anchor="start">✕</text>
+<circle cx="1120" cy="691" r="10" fill="#d9381e" stroke="#d9381e" stroke-width="1"/>
+<text x="1120" y="695.5" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">6</text>
+<line x1="1130" y1="542" x2="1130" y2="702" stroke="#d3d5d9" stroke-width="1"/>
+<text x="1144" y="552" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#8a8f96" font-weight="700" text-anchor="start">决定</text>
+<rect x="1144" y="560" width="3" height="16" rx="1" fill="#1d1d1f" stroke="none" stroke-width="1"/>
+<text x="1154" y="573" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="400" text-anchor="start">采用第二档方案，安装暂排下周三下午</text>
+<rect x="1466" y="560" width="52.8" height="18" rx="9" fill="#3b6fd8" stroke="#3b6fd8" stroke-width="1"/>
+<path d="M1473,565 L1478,569 L1473,573 Z" fill="#fff"/>
+<text x="1481" y="573" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#fff" font-weight="600" text-anchor="start">14:32</text>
+<text x="1540" y="573" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#3f9f6c" font-weight="500" text-anchor="start">✓ 确认</text>
+<text x="1586" y="573" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#8a8f96" font-weight="500" text-anchor="start">✕</text>
+<text x="1144" y="598" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#8a8f96" font-weight="700" text-anchor="start">承诺</text>
+<rect x="1144" y="606" width="3" height="16" rx="1" fill="#1d1d1f" stroke="none" stroke-width="1"/>
+<rect x="1154" y="605" width="52" height="17" rx="8.5" fill="#ececef" stroke="#d3d5d9" stroke-width="1"/>
+<text x="1160" y="617.1" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="10" fill="#555a60" font-weight="400" text-anchor="start">对方答应</text>
+<text x="1212" y="619" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="400" text-anchor="start">发修改版报价单到邮箱 · 今天 16:00</text>
+<rect x="1466" y="606" width="52.8" height="18" rx="9" fill="#fff" stroke="#3b6fd8" stroke-width="1"/>
+<path d="M1473,611 L1478,615 L1473,619 Z" fill="#3b6fd8"/>
+<text x="1481" y="619" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#3b6fd8" font-weight="500" text-anchor="start">14:46</text>
+<text x="1540" y="619" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#3f9f6c" font-weight="500" text-anchor="start">✓ 确认</text>
+<text x="1586" y="619" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#8a8f96" font-weight="500" text-anchor="start">✕</text>
+<rect x="1144" y="630" width="3" height="16" rx="1" fill="#1d1d1f" stroke="none" stroke-width="1"/>
+<rect x="1154" y="629" width="42" height="17" rx="8.5" fill="#fff" stroke="#3b6fd8" stroke-width="1"/>
+<text x="1160" y="641.1" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="10" fill="#3b6fd8" font-weight="400" text-anchor="start">我答应</text>
+<text x="1202" y="643" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="400" text-anchor="start">收到样板后确认颜色 · 收到后</text>
+<rect x="1466" y="630" width="52.8" height="18" rx="9" fill="#fff" stroke="#3b6fd8" stroke-width="1"/>
+<path d="M1473,635 L1478,639 L1473,643 Z" fill="#3b6fd8"/>
+<text x="1481" y="643" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#3b6fd8" font-weight="500" text-anchor="start">14:32</text>
+<text x="1540" y="643" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#3f9f6c" font-weight="500" text-anchor="start">✓ 确认</text>
+<text x="1586" y="643" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#8a8f96" font-weight="500" text-anchor="start">✕</text>
+<text x="1144" y="668" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#8a8f96" font-weight="700" text-anchor="start">待办</text>
+<rect x="1144" y="675" width="13" height="13" rx="3" fill="#fff" stroke="#555a60" stroke-width="1"/>
+<text x="1164" y="687" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="400" text-anchor="start">查收报价单并确认颜色 · 12/04 周五</text>
+<text x="1380" y="687" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="10" fill="#8a8f96" font-weight="400" text-anchor="start">↔承诺</text>
+<rect x="1466" y="675" width="52.8" height="18" rx="9" fill="#fff" stroke="#3b6fd8" stroke-width="1"/>
+<path d="M1473,680 L1478,684 L1473,688 Z" fill="#3b6fd8"/>
+<text x="1481" y="688" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#3b6fd8" font-weight="500" text-anchor="start">14:32</text>
+<text x="1540" y="687" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#3f9f6c" font-weight="500" text-anchor="start">✓ 完成</text>
+<text x="1586" y="687" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#8a8f96" font-weight="500" text-anchor="start">✕</text>
+<text x="1144" y="706" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#8a8f96" font-weight="400" text-anchor="start">低置信候选 2 ▸</text>
+<text x="1612" y="706" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="10" fill="#8a8f96" font-weight="400" text-anchor="end">↕ 简报内滚动 · 收起 ▴</text>
+<rect x="664" y="730" width="11" height="7" rx="1" fill="none" stroke="#8a8f96" stroke-width="1.2"/>
+<line x1="667" y1="740" x2="672" y2="740" stroke="#8a8f96" stroke-width="1.2"/>
+<text x="684" y="739" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#8a8f96" font-weight="400" text-anchor="start">14:30:52</text>
+<text x="750" y="739" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">说话人 2</text>
+<text x="814" y="739" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="400" text-anchor="start">第二档的话，安装费是含在里面的。</text>
+<rect x="664" y="760" width="11" height="7" rx="1" fill="none" stroke="#8a8f96" stroke-width="1.2"/>
+<line x1="667" y1="770" x2="672" y2="770" stroke="#8a8f96" stroke-width="1.2"/>
+<text x="684" y="769" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#8a8f96" font-weight="400" text-anchor="start">14:31:02</text>
+<text x="750" y="769" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">说话人 2</text>
+<text x="814" y="769" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="400" text-anchor="start">运输那边我再确认一次，大概两百左右。</text>
+<rect x="1528.4" y="756" width="85.60000000000001" height="16" rx="8.0" fill="#fff" stroke="#c9d6f3" stroke-width="1"/>
+<text x="1534.4" y="767.6" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="10" fill="#8a8f96" font-weight="400" text-anchor="start">↖ 要点1 · 未决</text>
+<rect x="667" y="789" width="5" height="8" rx="2.5" fill="#8a8f96" stroke="#8a8f96" stroke-width="1"/>
+<path d="M665,794 Q669.5,801 674,794" fill="none" stroke="#8a8f96" stroke-width="1.2"/>
+<line x1="669.5" y1="799" x2="669.5" y2="801" stroke="#8a8f96" stroke-width="1.2"/>
+<text x="684" y="799" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#8a8f96" font-weight="400" text-anchor="start">14:31:20</text>
+<text x="750" y="799" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">我</text>
+<text x="814" y="799" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="400" text-anchor="start">嗯，那颜色呢，有样板吗？</text>
+<rect x="664" y="820" width="11" height="7" rx="1" fill="none" stroke="#8a8f96" stroke-width="1.2"/>
+<line x1="667" y1="830" x2="672" y2="830" stroke="#8a8f96" stroke-width="1.2"/>
+<text x="684" y="829" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#8a8f96" font-weight="400" text-anchor="start">14:31:40</text>
+<text x="750" y="829" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">说话人 2</text>
+<text x="814" y="829" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="400" text-anchor="start">交付时间我这边先按下周三下午排。</text>
+<rect x="1565.2" y="816" width="48.800000000000004" height="16" rx="8.0" fill="#fff" stroke="#c9d6f3" stroke-width="1"/>
+<text x="1571.2" y="827.6" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="10" fill="#8a8f96" font-weight="400" text-anchor="start">↖ 要点2</text>
+<rect x="654" y="840" width="972" height="28" rx="5" fill="#e4ecfb" stroke="#3b6fd8" stroke-width="1.5"/>
+<rect x="667" y="849" width="5" height="8" rx="2.5" fill="#3b6fd8" stroke="#3b6fd8" stroke-width="1"/>
+<path d="M665,854 Q669.5,861 674,854" fill="none" stroke="#3b6fd8" stroke-width="1.2"/>
+<line x1="669.5" y1="859" x2="669.5" y2="861" stroke="#3b6fd8" stroke-width="1.2"/>
+<text x="684" y="859" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#3b6fd8" font-weight="400" text-anchor="start">14:32:08</text>
+<text x="750" y="859" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">我</text>
+<text x="814" y="859" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="400" text-anchor="start">那就按第二档来，报价单麻烦周五前发我邮箱。</text>
+<rect x="1570.8" y="846" width="43.2" height="16" rx="8.0" fill="#fff" stroke="#3b6fd8" stroke-width="1"/>
+<text x="1576.8" y="857.6" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="10" fill="#3b6fd8" font-weight="400" text-anchor="start">↖ 决定</text>
+<rect x="667" y="879" width="5" height="8" rx="2.5" fill="#8a8f96" stroke="#8a8f96" stroke-width="1"/>
+<path d="M665,884 Q669.5,891 674,884" fill="none" stroke="#8a8f96" stroke-width="1.2"/>
+<line x1="669.5" y1="889" x2="669.5" y2="891" stroke="#8a8f96" stroke-width="1.2"/>
+<text x="684" y="889" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#8a8f96" font-weight="400" text-anchor="start">14:32:30</text>
+<text x="750" y="889" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">我</text>
+<text x="814" y="889" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="400" text-anchor="start">好，收到后我再确认一下颜色。</text>
+<rect x="1534.0" y="876" width="80.0" height="16" rx="8.0" fill="#fff" stroke="#c9d6f3" stroke-width="1"/>
+<text x="1540.0" y="887.6" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="10" fill="#8a8f96" font-weight="400" text-anchor="start">↖ 承诺 · 待办</text>
+<rect x="664" y="910" width="11" height="7" rx="1" fill="none" stroke="#8a8f96" stroke-width="1.2"/>
+<line x1="667" y1="920" x2="672" y2="920" stroke="#8a8f96" stroke-width="1.2"/>
+<text x="684" y="919" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#8a8f96" font-weight="400" text-anchor="start">14:32:51</text>
+<text x="750" y="919" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">说话人 2</text>
+<text x="814" y="919" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="400" text-anchor="start">颜色样板也一起寄，周四能到。</text>
+<rect x="664" y="940" width="11" height="7" rx="1" fill="none" stroke="#8a8f96" stroke-width="1.2"/>
+<line x1="667" y1="950" x2="672" y2="950" stroke="#8a8f96" stroke-width="1.2"/>
+<text x="684" y="949" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#8a8f96" font-weight="400" text-anchor="start">14:33:15</text>
+<text x="750" y="949" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">说话人 2</text>
+<text x="814" y="949" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="400" text-anchor="start">那合同版本我也一起更新掉。</text>
+<rect x="667" y="969" width="5" height="8" rx="2.5" fill="#8a8f96" stroke="#8a8f96" stroke-width="1"/>
+<path d="M665,974 Q669.5,981 674,974" fill="none" stroke="#8a8f96" stroke-width="1.2"/>
+<line x1="669.5" y1="979" x2="669.5" y2="981" stroke="#8a8f96" stroke-width="1.2"/>
+<text x="684" y="979" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#8a8f96" font-weight="400" text-anchor="start">14:33:40</text>
+<text x="750" y="979" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">我</text>
+<text x="814" y="979" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="400" text-anchor="start">行，你先发我看看。</text>
+<rect x="664" y="1000" width="11" height="7" rx="1" fill="none" stroke="#8a8f96" stroke-width="1.2"/>
+<line x1="667" y1="1010" x2="672" y2="1010" stroke="#8a8f96" stroke-width="1.2"/>
+<text x="684" y="1009" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#8a8f96" font-weight="400" text-anchor="start">14:34:02</text>
+<text x="750" y="1009" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">说话人 2</text>
+<text x="814" y="1009" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="400" text-anchor="start">好的，没别的我就先挂了。</text>
+<rect x="667" y="1029" width="5" height="8" rx="2.5" fill="#8a8f96" stroke="#8a8f96" stroke-width="1"/>
+<path d="M665,1034 Q669.5,1041 674,1034" fill="none" stroke="#8a8f96" stroke-width="1.2"/>
+<line x1="669.5" y1="1039" x2="669.5" y2="1041" stroke="#8a8f96" stroke-width="1.2"/>
+<text x="684" y="1039" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#8a8f96" font-weight="400" text-anchor="start">14:34:10</text>
+<text x="750" y="1039" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">我</text>
+<text x="814" y="1039" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="400" text-anchor="start">嗯，好。</text>
+<circle cx="1626" cy="854" r="10" fill="#d9381e" stroke="#d9381e" stroke-width="1"/>
+<text x="1626" y="858.5" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">5</text>
+<line x1="40" y1="1066" x2="1640" y2="1066" stroke="#d3d5d9" stroke-width="1"/>
+<circle cx="80" cy="1098" r="16" fill="#3b6fd8" stroke="#3b6fd8" stroke-width="1"/>
+<rect x="74" y="1090" width="4" height="16" fill="#fff"/><rect x="82" y="1090" width="4" height="16" fill="#fff"/>
+<text x="110" y="1092" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#1d1d1f" font-weight="600" text-anchor="start">通话 · 确认第二档报价单与下周三安装交付</text>
+<text x="110" y="1112" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#555a60" font-weight="400" text-anchor="start">14:32:06 / 14:47:00 · 两路混播</text>
+<rect x="420" y="1095" width="1000" height="6" rx="3" fill="#d3d5d9" stroke="none" stroke-width="1"/>
+<rect x="420" y="1095" width="590" height="6" rx="3" fill="#3b6fd8" stroke="none" stroke-width="1"/>
+<line x1="480.0" y1="1089" x2="480.0" y2="1107" stroke="#d9901a" stroke-width="1.5"/>
+<line x1="1000.0" y1="1089" x2="1000.0" y2="1107" stroke="#d9901a" stroke-width="1.5"/>
+<line x1="1020.0" y1="1089" x2="1020.0" y2="1107" stroke="#d9901a" stroke-width="1.5"/>
+<line x1="1390.0" y1="1089" x2="1390.0" y2="1107" stroke="#d9901a" stroke-width="1.5"/>
+<text x="1440" y="1102" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#d9901a" font-weight="400" text-anchor="start">◆ 证据点</text>
+<text x="1620" y="1102" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="end">1.0×   −10s  +10s</text>
+<text x="1680" y="110" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="15" fill="#1d1d1f" font-weight="700" text-anchor="start">标注说明</text>
+<circle cx="1690" cy="142" r="10" fill="#d9381e" stroke="#d9381e" stroke-width="1"/>
+<text x="1690" y="146.5" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">1</text>
+<text x="1708" y="146" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="700" text-anchor="start">场景 / 原始片段 切换（§5.2-1）</text>
+<text x="1708" y="164" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">列表顶部分段开关，默认「场景」；「原始片段」即现有</text>
+<text x="1708" y="182" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">58px 物理卡（下方插图），供验收核对。切换不改选中时刻。</text>
+<circle cx="1690" cy="200" r="10" fill="#d9381e" stroke="#d9381e" stroke-width="1"/>
+<text x="1690" y="204.5" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">2</text>
+<text x="1708" y="204" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="700" text-anchor="start">场景卡 = 一级对象（§5.2-1）</text>
+<text x="1708" y="222" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">顶行：来源图标 + 起止 + 类型微徽章 + 时长；</text>
+<text x="1708" y="240" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">主行：L2 语义短标题（未就绪回退首句）；</text>
+<text x="1708" y="258" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">底行：「2 待办 · 1 决定」，含 confirm 项加橙点。</text>
+<circle cx="1690" cy="276" r="10" fill="#d9381e" stroke="#d9381e" stroke-width="1"/>
+<text x="1690" y="280.5" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">3</text>
+<text x="1708" y="280" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="700" text-anchor="start">原始片段退居次级</text>
+<text x="1708" y="298" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">仅在选中场景卡内展开 run/item 子行；点子行按</text>
+<text x="1708" y="316" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">物理片段播放（plan_mix 不变，§0 原则 1）。</text>
+<circle cx="1690" cy="334" r="10" fill="#d9381e" stroke="#d9381e" stroke-width="1"/>
+<text x="1690" y="338.5" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">4</text>
+<text x="1708" y="338" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="700" text-anchor="start">可折叠场景简报（§5.2-2）</text>
+<text x="1708" y="356" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">宽屏默认展开，高度 ≤ 详情区 35%，超出内部滚动；</text>
+<text x="1708" y="374" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">宽屏拆左右两栏（要点·未决 | 决定·承诺·待办）。</text>
+<text x="1708" y="392" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">参与者胶囊，未命名可就地「认领」。</text>
+<circle cx="1690" cy="410" r="10" fill="#d9381e" stroke="#d9381e" stroke-width="1"/>
+<text x="1690" y="414.5" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">5</text>
+<text x="1708" y="414" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="700" text-anchor="start">证据胶囊跳播（§3.3 / §5.1）</text>
+<text x="1708" y="432" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">单击：转写区滚到原句并蓝框高亮；双击/↵：从</text>
+<text x="1708" y="450" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">max(scene.s, start−2s) 播放；原句右侧反向标注</text>
+<text x="1708" y="468" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">它支撑的条目（↖ 决定）。</text>
+<circle cx="1690" cy="486" r="10" fill="#d9381e" stroke="#d9381e" stroke-width="1"/>
+<text x="1690" y="490.5" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">6</text>
+<text x="1708" y="490" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="700" text-anchor="start">置信度三档（§3.4）</text>
+<text x="1708" y="508" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">auto 直出；confirm 虚线框 + 待确认（橙）；</text>
+<text x="1708" y="526" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">suppressed 折进「低置信候选 N ▸」。</text>
+<circle cx="1690" cy="544" r="10" fill="#d9381e" stroke="#d9381e" stroke-width="1"/>
+<text x="1690" y="548.5" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">7</text>
+<text x="1708" y="548" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="700" text-anchor="start">低存在感操作条（§5.2-2 / §3.4-4）</text>
+<text x="1708" y="566" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">修正类型 / 重抽 / 本地私密锁；无弹窗。</text>
+<circle cx="1690" cy="584" r="10" fill="#d9381e" stroke="#d9381e" stroke-width="1"/>
+<text x="1690" y="588.5" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">8</text>
+<text x="1708" y="588" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="700" text-anchor="start">时间线场景顶边（§5.2-4）</text>
+<text x="1708" y="606" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">3px 极淡顶边 + 分隔刻痕，不遮挡块状态；</text>
+<text x="1708" y="624" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">悬停提示换成「类型 · L2 标题 · 待办数」。</text>
+<circle cx="1690" cy="642" r="10" fill="#d9381e" stroke="#d9381e" stroke-width="1"/>
+<text x="1690" y="646.5" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">9</text>
+<text x="1708" y="646" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="700" text-anchor="start">隐藏噪音与媒体（§5.2-1）</text>
+<text x="1708" y="664" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">筛选条一键开关；B 中默认开启（场景优先取舍）。</text>
+<circle cx="1690" cy="682" r="10" fill="#d9381e" stroke="#d9381e" stroke-width="1"/>
+<text x="1690" y="686.5" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">10</text>
+<text x="1708" y="686" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="700" text-anchor="start">被隐藏场景折成 1 行</text>
+<text x="1708" y="704" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">保留可发现性，点「显示」临时展开为灰淡细卡。</text>
+<circle cx="1690" cy="722" r="10" fill="#d9381e" stroke="#d9381e" stroke-width="1"/>
+<text x="1690" y="726.5" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">11</text>
+<text x="1708" y="726" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="700" text-anchor="start">open 场景无缝降级（§2.5-4 / §5.1-2）</text>
+<text x="1708" y="744" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">虚线蓝框 + 首句标题，不出空白；封口后才出简报。</text>
+<text x="1680" y="774" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="700" text-anchor="start">置信度三档（§3.4）</text>
+<rect x="1680" y="788" width="380" height="26" rx="4" fill="#fff" stroke="#d3d5d9" stroke-width="1"/>
+<rect x="1680" y="792" width="3" height="18" rx="1" fill="#1d1d1f" stroke="#1d1d1f" stroke-width="1"/>
+<text x="1692" y="805" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#1d1d1f" font-weight="400" text-anchor="start">auto ≥0.75  正常字重直出，可 ✓ / ✕</text>
+<rect x="1680" y="820" width="380" height="26" rx="4" fill="#fff" stroke="#d9901a" stroke-width="1" stroke-dasharray="4 3"/>
+<circle cx="1692" cy="833" r="3.5" fill="#d9901a" stroke="#d9901a" stroke-width="1"/>
+<text x="1702" y="837" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#1d1d1f" font-weight="400" text-anchor="start">confirm 0.45–0.74  虚线框 + 「待确认」，不进 L3 账本</text>
+<text x="1684" y="866" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#8a8f96" font-weight="400" text-anchor="start">低置信候选 2 ▸</text>
+<text x="1790" y="866" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">suppressed &lt;0.45  默认折叠，点开才显示</text>
+<text x="1680" y="898" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="700" text-anchor="start">证据胶囊（§3.3 / §5.1）</text>
+<rect x="1680" y="908" width="52.8" height="18" rx="9" fill="#fff" stroke="#3b6fd8" stroke-width="1"/>
+<path d="M1687,913 L1692,917 L1687,921 Z" fill="#3b6fd8"/>
+<text x="1695" y="921" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#3b6fd8" font-weight="500" text-anchor="start">14:32</text>
+<text x="1740.8" y="921" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">exact：单击定位原句 · 双击/↵ 从前 2 s 播</text>
+<rect x="1680" y="934" width="58.96" height="18" rx="9" fill="#fff" stroke="#3b6fd8" stroke-width="1" stroke-dasharray="3 2"/>
+<path d="M1687,939 L1692,943 L1687,947 Z" fill="#3b6fd8"/>
+<text x="1695" y="947" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#3b6fd8" font-weight="500" text-anchor="start">≈14:10</text>
+<text x="1746.96" y="947" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">chunk_approx：≈ + 虚线，跳到 30 s 块近似处</text>
+<rect x="1680" y="960" width="52.8" height="18" rx="9" fill="#3b6fd8" stroke="#3b6fd8" stroke-width="1"/>
+<path d="M1687,965 L1692,969 L1687,973 Z" fill="#fff"/>
+<text x="1695" y="973" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#fff" font-weight="600" text-anchor="start">14:32</text>
+<text x="1740.8" y="973" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">当前选中：转写区对应句同步蓝框高亮</text>
+<text x="1680" y="1006" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="700" text-anchor="start">插图：切到「原始片段」= 现状物理卡（58px）</text>
+<rect x="1680" y="1016" width="360" height="58" rx="8" fill="#e4ecfb" stroke="#e4ecfb" stroke-width="1"/>
+<rect x="1695" y="1026" width="5" height="8" rx="2.5" fill="#555a60" stroke="#555a60" stroke-width="1"/>
+<path d="M1693,1031 Q1697.5,1038 1702,1031" fill="none" stroke="#555a60" stroke-width="1.2"/>
+<line x1="1697.5" y1="1036" x2="1697.5" y2="1038" stroke="#555a60" stroke-width="1.2"/>
+<rect x="1708" y="1027" width="11" height="7" rx="1" fill="none" stroke="#555a60" stroke-width="1.2"/>
+<line x1="1711" y1="1037" x2="1716" y2="1037" stroke="#555a60" stroke-width="1.2"/>
+<text x="1726" y="1037" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="700" text-anchor="start">14:10 – 14:29</text>
+<text x="2028" y="1037" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="end">19 分</text>
+<text x="1692" y="1062" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">第二档的话，安装费是含在里面的…</text>
+<rect x="1680" y="1080" width="360" height="58" rx="8" fill="#fff" stroke="#d3d5d9" stroke-width="1"/>
+<rect x="1695" y="1090" width="5" height="8" rx="2.5" fill="#555a60" stroke="#555a60" stroke-width="1"/>
+<path d="M1693,1095 Q1697.5,1102 1702,1095" fill="none" stroke="#555a60" stroke-width="1.2"/>
+<line x1="1697.5" y1="1100" x2="1697.5" y2="1102" stroke="#555a60" stroke-width="1.2"/>
+<rect x="1708" y="1091" width="11" height="7" rx="1" fill="none" stroke="#555a60" stroke-width="1.2"/>
+<line x1="1711" y1="1101" x2="1716" y2="1101" stroke="#555a60" stroke-width="1.2"/>
+<text x="1726" y="1101" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="13" fill="#1d1d1f" font-weight="700" text-anchor="start">14:30 – 14:47</text>
+<text x="2028" y="1101" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="end">17 分</text>
+<text x="1692" y="1126" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="12" fill="#555a60" font-weight="400" text-anchor="start">运输那边我再确认一次，大概两百…</text>
+<text x="1680" y="1148" font-family="Noto Sans CJK SC, Noto Sans CJK, sans-serif" font-size="11" fill="#8a8f96" font-weight="400" text-anchor="start">无场景徽章 / 无语义标题；选中态在两视图间按时刻互相映射。</text>
+</svg>

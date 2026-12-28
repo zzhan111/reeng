@@ -1,0 +1,30 @@
+{
+  "win_toast": true,
+  "linux_notify": false,
+  "meeting_watcher": {
+    "poll_sec": 4,
+    "debounce_polls": 2,
+    "cooldown_min": 45
+  },
+  "webhooks": [
+    {
+      "name": "dingtalk_personal",
+      "type": "dingtalk",
+      "enabled": false,
+      "url": "https://oapi.dingtalk.com/robot/send?access_token=<TOKEN>",
+      "secret": "<OPTIONAL_SEC_SECRET>"
+    },
+    {
+      "name": "bark_iphone",
+      "type": "bark",
+      "enabled": false,
+      "url": "https://api.day.app/<YOUR_BARK_KEY>/"
+    },
+    {
+      "name": "slack_personal",
+      "type": "slack",
+      "enabled": false,
+      "url": "https://hooks.slack.com/services/<T>/<B>/<SECRET>"
+    }
+  ]
+}

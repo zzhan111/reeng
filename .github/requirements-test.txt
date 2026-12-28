@@ -1,0 +1,6 @@
+# Third-party packages the test suite imports; everything else is the standard library.
+# core/ingest/reeng_ingest.py imports numpy at module level. The workflow also installs ffmpeg (apt) for the
+# audio decode tests.
+numpy
+# core/semantic/people_sync.py fills person_directory.pinyin with it (optional at runtime).
+pypinyin
