@@ -70,8 +70,21 @@ def get_win_foreground_window() -> tuple[str, str]:
     """Return `(process_exe_name, window_title)` for the current Win32 foreground window."""
     if sys.platform != 'win32':
         return '', ''
+    from ctypes import wintypes as w
+
     user32 = ctypes.windll.user32
     kernel32 = ctypes.windll.kernel32
+    # Without these, ctypes reads every return value as a 32-bit int and truncates 64-bit handles
+    for fn, res, args in (
+        (user32.GetForegroundWindow, w.HWND, []),
+        (user32.GetWindowTextLengthW, ctypes.c_int, [w.HWND]),
+        (user32.GetWindowTextW, ctypes.c_int, [w.HWND, w.LPWSTR, ctypes.c_int]),
+        (user32.GetWindowThreadProcessId, w.DWORD, [w.HWND, ctypes.POINTER(w.DWORD)]),
+        (kernel32.OpenProcess, w.HANDLE, [w.DWORD, w.BOOL, w.DWORD]),
+        (kernel32.QueryFullProcessImageNameW, w.BOOL, [w.HANDLE, w.DWORD, w.LPWSTR, ctypes.POINTER(w.DWORD)]),
+        (kernel32.CloseHandle, w.BOOL, [w.HANDLE]),
+    ):
+        fn.restype, fn.argtypes = res, args
     hwnd = user32.GetForegroundWindow()
     if not hwnd:
         return '', ''
@@ -82,7 +95,7 @@ def get_win_foreground_window() -> tuple[str, str]:
         user32.GetWindowTextW(hwnd, buf, length + 1)
         title = buf.value.strip()
 
-    pid = ctypes.c_ulong(0)
+    pid = w.DWORD(0)
     user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
     app_name = ''
     if pid.value:
@@ -91,7 +104,7 @@ def get_win_foreground_window() -> tuple[str, str]:
         if hproc:
             try:
                 pbuf = ctypes.create_unicode_buffer(512)
-                psize = ctypes.c_ulong(512)
+                psize = w.DWORD(512)
                 if kernel32.QueryFullProcessImageNameW(hproc, 0, pbuf, ctypes.byref(psize)):
                     app_name = os.path.basename(pbuf.value)
             finally:

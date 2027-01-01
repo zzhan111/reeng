@@ -2024,5 +2024,35 @@ class ReEngMCPTests(unittest.TestCase):
         self.assertEqual(rows, [('speaker_claim_propose', 'cloud_mcp')] * 2)
 
 
+class StdioCloudWriteFlagTests(unittest.TestCase):
+    """stdio serves no cloud writes, so asking for them there must fail loudly instead of being ignored."""
+
+    def test_stdio_refuses_the_cloud_speaker_write_flag(self) -> None:
+        script = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'reeng_mcp.py')
+        rpc = '\n'.join(json.dumps(m) for m in (
+            {'jsonrpc': '2.0', 'id': 1, 'method': 'initialize', 'params': {}},
+            {'jsonrpc': '2.0', 'id': 2, 'method': 'tools/list'},
+        )) + '\n'
+        with tempfile.TemporaryDirectory() as tmp:
+            db = os.path.join(tmp, 'reeng.db')
+            sqlite3.connect(db).close()
+
+            def run(*flags: str) -> subprocess.CompletedProcess:
+                return subprocess.run([sys.executable, script, '--db', db, '--profile', 'cloud', *flags], input=rpc,
+                                      capture_output=True, text=True, encoding='utf-8', timeout=60)
+
+            refused = run('--allow-cloud-speaker-write')
+            self.assertEqual(refused.returncode, 2)
+            self.assertIn('--allow-cloud-speaker-write works only with --transport http', refused.stderr)
+            self.assertEqual(refused.stdout, '')
+
+            plain = run()
+            self.assertEqual(plain.returncode, 0, plain.stderr)
+            [listed] = [m for m in map(json.loads, plain.stdout.splitlines()) if m.get('id') == 2]
+            names = {t['name'] for t in listed['result']['tools']}
+            self.assertEqual(names & _CLOUD_PERMITTED_WRITE_TOOLS, set())
+            self.assertEqual(names, set(_CLOUD_READ_TOOL_NAMES))
+
+
 if __name__ == '__main__':
     unittest.main()

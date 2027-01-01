@@ -1861,7 +1861,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument('--allow-write', action='store_true', help='Enable write tools (local profile only)')
     ap.add_argument(
         '--allow-cloud-speaker-write', action='store_true',
-        help='Enable guarded speaker rename & claim resolution in cloud profile',
+        help='Enable guarded speaker rename & claim resolution in cloud profile (--transport http only)',
     )
     ap.add_argument('--transport', choices=('stdio', 'http'), default='stdio', help='MCP transport mode')
     ap.add_argument('--host', default='127.0.0.1', help='Bind host for --transport http')
@@ -1884,6 +1884,9 @@ def main(argv: list[str] | None = None) -> int:
         ap.error('--allow-write is forbidden when --profile cloud is selected')
     if args.allow_cloud_speaker_write and args.profile != 'cloud':
         ap.error('--allow-cloud-speaker-write requires --profile cloud')
+    if args.allow_cloud_speaker_write and args.transport != 'http':
+        # Refused rather than ignored; stdio gets no cloud writes until they go through the approval ledger
+        ap.error('--allow-cloud-speaker-write works only with --transport http; stdio serves no cloud writes')
     c_writes = _CLOUD_PERMITTED_WRITE_TOOLS if args.allow_cloud_speaker_write else None
     if args.transport == 'http':
         from gateway import realtime_api as rt_api

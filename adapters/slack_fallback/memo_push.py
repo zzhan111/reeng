@@ -15,6 +15,7 @@ disk); this script hands the file to WIN and runs the ingest there.
 import argparse
 import json
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -89,7 +90,9 @@ def push(a):
     _require_win()
     if not a.file_id.isalnum():
         sys.exit('bad file id')
-    ext = os.path.splitext(a.name or '')[1].lstrip('.').lower() or 'm4a'
+    ext = os.path.splitext(a.name or '')[1].lstrip('.').lower()
+    if not re.fullmatch(r'[a-z0-9]{1,10}', ext):           # the name comes from Slack; it reaches a remote shell
+        ext = 'm4a'
     remote = f'{INBOX}/slack_{a.file_id}.{ext}'
     side = {'ref': 'slack:' + a.file_id, 'adapter': 'slack_voice_memo', 'device': 'iphone',
             'upload-ms': str(int(float(a.created or a.ts) * 1000)), 'title': a.title or a.name or '',
@@ -106,7 +109,7 @@ def push(a):
                 sys.exit(f'scp: {r.stderr.strip()[-300:]}')
     finally:
         os.remove(side_path)
-    out = ssh(f'{PY} {INGEST} file {remote}', 3600)
+    out = ssh(f'{PY} {INGEST} file {shlex.quote(remote)}', 3600)
     line = next((s for s in out.splitlines() if s.startswith('RESULT ')), None)
     if not line:
         sys.exit('WIN: no result\n' + out[-800:])
@@ -139,8 +142,9 @@ def fetch(a):
         subprocess.run(['ma-browser', 'daemon', 'start'], env=env, capture_output=True, timeout=90)
     out = tempfile.mkdtemp(prefix='voice-memo-')
     url = f'https://files.slack.com/files-pri/{TEAM}-{a.file_id}/download/{urllib.parse.quote(a.name or "memo.m4a")}'
+    port = urllib.parse.urlsplit(CDP).port or 19825
     r = subprocess.run(['node', os.path.join(HERE, 'cdp_download.mjs'), url, out], capture_output=True, text=True,
-                       timeout=1800)
+                       timeout=1800, env={**os.environ, 'CDP_PORT': str(port)})
     line = next((s for s in r.stdout.splitlines() if s.startswith('DOWNLOADED ')), None)
     if r.returncode or not line:
         shutil.rmtree(out, ignore_errors=True)

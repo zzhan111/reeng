@@ -41,9 +41,12 @@ def set_below_normal_priority() -> bool:
         return False
     try:
         import ctypes
+        from ctypes import wintypes as w
 
-        handle = ctypes.windll.kernel32.GetCurrentProcess()
-        return bool(ctypes.windll.kernel32.SetPriorityClass(handle, 0x00004000))
+        kernel32 = ctypes.windll.kernel32
+        kernel32.GetCurrentProcess.restype, kernel32.GetCurrentProcess.argtypes = w.HANDLE, []
+        kernel32.SetPriorityClass.restype, kernel32.SetPriorityClass.argtypes = w.BOOL, [w.HANDLE, w.DWORD]
+        return bool(kernel32.SetPriorityClass(kernel32.GetCurrentProcess(), 0x00004000))
     except Exception:  # noqa: BLE001
         return False
 

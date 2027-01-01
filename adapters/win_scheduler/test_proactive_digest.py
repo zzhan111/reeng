@@ -9,11 +9,97 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import proactive_digest as digest
+
+
+class _FakeWin32Fn:
+    def __init__(self, impl):
+        self.impl, self.restype, self.argtypes = impl, None, None
+
+    def __call__(self, *args):
+        return self.impl(*args)
+
+
+class Win32SignatureTests(unittest.TestCase):
+    """64-bit handles only survive ctypes when every call declares pointer-wide types (win32 is faked here)."""
+
+    def test_the_foreground_window_lookup_declares_pointer_wide_handles(self) -> None:
+        import ctypes
+        from ctypes import wintypes as w
+
+        import proactive_meeting_watcher as watcher
+
+        hwnd, hproc, closed = 0x1_0000_0010, 0x1_0000_0004, []
+
+        def set_text(_h, buf, _n):
+            buf.value = 'Weekly sync'
+            return 11
+
+        def set_pid(_h, pid):
+            pid._obj.value = 42
+            return 1
+
+        def set_image(_h, _flags, buf, _size):
+            buf.value = 'C:/Apps/meeting.exe'
+            return 1
+
+        user32 = SimpleNamespace(
+            GetForegroundWindow=_FakeWin32Fn(lambda: hwnd),
+            GetWindowTextLengthW=_FakeWin32Fn(lambda h: 11 if h == hwnd else 0),
+            GetWindowTextW=_FakeWin32Fn(set_text),
+            GetWindowThreadProcessId=_FakeWin32Fn(set_pid),
+        )
+        kernel32 = SimpleNamespace(
+            OpenProcess=_FakeWin32Fn(lambda *_: hproc),
+            QueryFullProcessImageNameW=_FakeWin32Fn(set_image),
+            CloseHandle=_FakeWin32Fn(lambda h: closed.append(h) or 1),
+        )
+        with (
+            mock.patch.object(watcher.sys, 'platform', 'win32'),
+            mock.patch.object(ctypes, 'windll', SimpleNamespace(user32=user32, kernel32=kernel32), create=True),
+        ):
+            self.assertEqual(watcher.get_win_foreground_window(), ('meeting.exe', 'Weekly sync'))
+        self.assertEqual(closed, [hproc])
+        declared = {
+            name: (fn.restype, len(fn.argtypes))
+            for lib in (user32, kernel32)
+            for name, fn in vars(lib).items()
+            if isinstance(fn, _FakeWin32Fn)
+        }
+        self.assertEqual(declared, {
+            'GetForegroundWindow': (w.HWND, 0), 'GetWindowTextLengthW': (ctypes.c_int, 1),
+            'GetWindowTextW': (ctypes.c_int, 3), 'GetWindowThreadProcessId': (w.DWORD, 2),
+            'OpenProcess': (w.HANDLE, 3), 'QueryFullProcessImageNameW': (w.BOOL, 4), 'CloseHandle': (w.BOOL, 1),
+        })
+        self.assertIs(user32.GetForegroundWindow.restype, ctypes.c_void_p)   # pointer-wide, not a 32-bit int
+
+    def test_lowering_the_priority_declares_the_process_handle(self) -> None:
+        import ctypes
+        from ctypes import wintypes as w
+
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'core'))
+        from semantic import worker
+
+        handle, seen = 0x1_0000_0008, []
+        kernel32 = SimpleNamespace(
+            GetCurrentProcess=_FakeWin32Fn(lambda: handle),
+            SetPriorityClass=_FakeWin32Fn(lambda h, c: seen.append((h, c)) or 1),
+        )
+        with (
+            mock.patch.object(worker.os, 'name', 'nt'),
+            mock.patch.object(ctypes, 'windll', SimpleNamespace(kernel32=kernel32), create=True),
+        ):
+            self.assertTrue(worker.set_below_normal_priority())
+        self.assertEqual(seen, [(handle, 0x4000)])
+        self.assertEqual((kernel32.GetCurrentProcess.restype, kernel32.GetCurrentProcess.argtypes), (w.HANDLE, []))
+        self.assertEqual(
+            (kernel32.SetPriorityClass.restype, kernel32.SetPriorityClass.argtypes), (w.BOOL, [w.HANDLE, w.DWORD])
+        )
 
 
 class ProactiveDigestTests(unittest.TestCase):

@@ -228,7 +228,7 @@
 | --- | --- | --- |
 | `REENG_SLACK_CONFIG` | `slack_fallback.json` 的路径 | `~/.config/reeng/slack_fallback.json`；它不存在而旧位置 `~/.config/recall/slack_fallback.json` 存在时用旧位置。文件不存在或不是合法 JSON 时当作空配置 |
 | `REENG_SSH_HOST`、`REENG_SSH_HOSTNAME`、`REENG_DATA_REMOTE`、`REENG_SLACK_CHANNEL`、`REENG_SLACK_TEAM`、`REENG_CDP_URL`、`MA_NODE_BIN` | 覆盖 `slack_fallback.json` 里对应的项，见上文 | 见上文 |
-| `CDP_PORT` | `cdp_download.mjs` 连接浏览器的 CDP 端口。改了 `cdp_url` 的端口时要同时设它 | `19825` |
+| `CDP_PORT` | `cdp_download.mjs` 连接浏览器的 CDP 端口。`memo_push.py fetch` 会按 `cdp_url` 的端口自动设它，只有单独运行 `cdp_download.mjs` 时才要手动设 | `19825` |
 | `CDP_TIMEOUT_MS` | 单个文件下载的超时 | `600000` |
 
 ### 系统提供的变量
