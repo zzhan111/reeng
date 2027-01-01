@@ -1,10 +1,15 @@
 # Example Cloudflare Tunnel config for ReEng Cloud MCP Gateway
 # Copy to WIN (<REENG_DATA>/cloudflared-mcp.yml) and fill in your tunnel ID & domain.
+# Forwards /mcp, /health and the OAuth endpoints claude.ai needs (/register, /authorize, /token, /.well-known/...);
+# everything else gets 404 from cloudflared. With "oauth" off in mcp_gateway.json the gateway itself answers the
+# OAuth paths with 404, so exposure is the same as forwarding /mcp and /health only.
+# Behind this tunnel, set "trusted_proxy_header": "cf-connecting-ip" in mcp_gateway.json so rate limits and the
+# audit log see the real client address instead of 127.0.0.1.
 tunnel: <YOUR_TUNNEL_ID>
 credentials-file: <YOUR_CLOUDFLARED_DIR>/<YOUR_TUNNEL_ID>.json
 
 ingress:
   - hostname: mcp.<your-domain>
-    path: ^/(mcp|health)/?$
+    path: ^/(mcp|health|register|authorize|token|\.well-known/oauth-(protected-resource(/mcp)?|authorization-server))/?$
     service: http://127.0.0.1:8766
   - service: http_status:404

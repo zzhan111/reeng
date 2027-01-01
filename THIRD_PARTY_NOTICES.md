@@ -40,7 +40,7 @@ reEng 本体的代码按 [MIT 许可](LICENSE) 发布。下面列出 reEng 运�
 | Inkling-2-Mini | L2 结构化抽取的本地 LLM（`config/reeng.example.json` 的默认值，可换成别的模型） | Apache-2.0，另有使用政策 <https://thinkingmachines.ai/model-acceptable-use-policy/> | <https://huggingface.co/thinkingmachines/Inkling-2-Mini> | 由你的 LLM 服务加载 |
 | Silero VAD（经 `silero_gate`） | ASR 侧车可选的静音过滤 | **未确认**，见下 | <https://github.com/snakers4/silero-vad> | 由 `silero_gate` 加载 |
 
-**Silero VAD 标为未确认**：上游 Silero VAD 声明的许可是 MIT，但 ASR 侧车导入的 `silero_gate` 模块不在本仓库里，它的来源和用的模型版本没有记录，所以无法确认实际用的是哪个模型、什么许可。不用它时设 `ASR_DISABLE_SILERO_GATE=1`。
+**Silero VAD 标为未确认**：上游 Silero VAD 声明的许可是 MIT，但 ASR 侧车导入的 `silero_gate` 模块不在本仓库里，它的来源和用的模型版本没有记录，所以无法确认实际用的是哪个模型、什么许可。没装这个模块时侧车自动不用它；装了又不想用时设 `ASR_DISABLE_SILERO_GATE=1`。
 
 ## 外部程序（不随仓库分发，需要自己安装）
 

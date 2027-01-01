@@ -22,6 +22,7 @@ adapters/win_scheduler/     WIN 定时计划任务脚本（语义管线 worker +
 adapters/hyprland_sensor/   Omarchy Linux Hyprland IPC 窗口上下文传感器
 adapters/edge_sensors/      USB 录音笔与手表伴侣包多端采集适配器
 adapters/screenpipe/        可选屏幕来源：只读同步 Screenpipe 的屏幕帧、UI 事件与桌面音频转写（另见其 README）
+adapters/win_hand/          WIN 本机命令行：后台读钉钉控件表、OCR 补名、发鼠标消息切页（只导航，不发消息；另见其 README）
 adapters/scout_import/      ReEng Scout `.rcap` v1 离线需求调研包校验、导入与交互轨迹还原适配器
 core/ingest/                时钟校准、声学互相关对齐、SenseVoice/OCR/声纹、CJK FTS5、reeng.db 入库与 CLI
 core/semantic/              L1 场景引擎、L2 结构化抽取、L3 双时态图谱、数字分身、模型热插拔重算
@@ -47,7 +48,7 @@ mkdir -p $M/sensevoice-small
 curl -fL -o $M/sensevoice-small/model.int8.onnx $HF/model.int8.onnx    # 约 240 MB
 curl -fL -o $M/sensevoice-small/tokens.txt $HF/tokens.txt
 curl -fL -o ~/reeng-sample-zh.wav $HF/test_wavs/zh.wav                 # 5 秒中文示例录音
-ASR_DISABLE_SILERO_GATE=1 python adapters/win_asr/server.py            # 转写服务；开着它，另开一个终端继续
+python adapters/win_asr/server.py            # 转写服务；开着它，另开一个终端继续
 ```
 
 在另一个终端建数据目录、入库示例录音并查询：
@@ -92,6 +93,7 @@ python core/ingest/reeng_ingest.py query search 开放时间
 | `REENG_EMBED_MODEL_DIR` | bge-small-zh-v1.5 向量模型目录（也可写在 `config.json` 的 `embedding_model_dir`） | `~/.cache/reeng/models/bge-small-zh-v1.5` |
 | `REENG_LLM_API_KEY_FILE` | 本地 LLM 服务的 API key 文件（也可写在 `config.json` 的 `llm_api_key_file`，或直接用 `REENG_LLM_API_KEY`） | `~/.config/reeng/llm_api_key`；没有就不带 key 请求 |
 | `SENSEVOICE_MODEL_DIR` | ASR 侧车 `adapters/win_asr/server.py` 的 SenseVoice 模型目录 | `~/.cache/reeng/models/sensevoice-small` |
+| `REENG_MCP_TOKEN` | HTTP 网关（`reeng_mcp.py --transport http`、`reeng_ingest.py mcp-serve` / `realtime-serve`）要求的 Bearer token，也可以用 `--token-file` 给；生成和使用方法见 [安装指南第 8 节](docs/install.md#8-让-agent-读-reengmcp) | 这些 HTTP 网关拒绝启动并提示怎么配，听 `127.0.0.1` 时也一样；默认的 stdio 方式不需要 |
 
 `reeng_ingest.py status` 的 `paths` 列出实际用到的数据目录和模型路径，`models_missing` 列出找不到的模型，并在标准错误里提示该设哪个变量。OCR、声纹和向量模型是可选的：缺了时对应步骤（`ocr-enrich`、声纹匹配、`diarize-backfill`、向量检索）跳过、不报错，但命令的标准错误、`logs/ingest.log`、收件箱日志和 `semantic_tick` 日志（`models_missing`）都会写明缺了哪个模型、该设哪个变量。
 

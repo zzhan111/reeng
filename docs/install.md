@@ -32,6 +32,7 @@ reEng 的核心只需要 Python、FFmpeg 和一个转写模型；声纹、语义
 | Vault 备份的 Parquet 和加密 | `pip install pyarrow cryptography` | 备份改用 gzip 压缩的 JSONL，不加密 |
 | 常开收件箱（手机录音自动入库） | Cloudflare 账号、Node.js 20 以上 | 只能手动 `file` 入库；见 [`edge/inbox/README.md`](../edge/inbox/README.md) |
 | 屏幕来源 Screenpipe | 自行安装的 Screenpipe（不在 MIT 范围内） | 不采集桌面；见 README「屏幕采集」 |
+| 钉钉后台导航（WIN） | Windows 交互会话；`pip install --no-cache-dir -r adapters/win_hand/requirements.txt`；OCR 模型预先放进 `REENG_OCR_MODEL_DIR` | 没有这项能力；reEng 其他部分照常。见 [`adapters/win_hand/README.md`](../adapters/win_hand/README.md) |
 | 云端 MCP 网关 | 无额外依赖；公网暴露需要 cloudflared 或 Tailscale | 只能本机用 MCP；见 [云端 MCP 网关接入指南](cloud-mcp-gateway.md) |
 
 每个第三方包、模型和程序的许可见 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)。
@@ -139,21 +140,33 @@ Set-Location "$HOME\reeng"
 
 这里的 `python` 要是第 2 步虚拟环境里的（先激活）。较旧的 Python 补丁版本不认 `filter='data'`，报 `TypeError` 时去掉 `, filter='data'` 再运行。
 
-先在前台起一次 ASR 侧车，看它能加载模型（第 6 步再让它常驻）。`ASR_DISABLE_SILERO_GATE=1` 必须设：侧车默认要导入的静音过滤模块 `silero_gate` 不在本仓库里。
+先在前台起一次 ASR 侧车，看它能加载模型（第 6 步再让它常驻）：
 
 ```bash
 cd ~/reeng && . .venv/bin/activate
-ASR_DISABLE_SILERO_GATE=1 python adapters/win_asr/server.py
+python adapters/win_asr/server.py
 ```
 
 Windows 上：
 
 ```powershell
 cd $HOME\reeng; .venv\Scripts\Activate.ps1
-$env:ASR_DISABLE_SILERO_GATE = "1"; python adapters\win_asr\server.py
+python adapters\win_asr\server.py
 ```
 
-看到 `Loaded SenseVoiceSmall ONNX` 和 `Uvicorn running on http://127.0.0.1:8090` 就好了。让它开着，另开一个终端继续。
+看到 `Loaded SenseVoiceSmall ONNX` 和 `Uvicorn running on http://127.0.0.1:8090` 就好了。让它开着，另开一个终端继续。日志里的 `Silero gate off: no silero_gate module on the Python path` 是正常的：静音过滤是可选的，没装时每段录音都转写，见下面。
+
+### 可选：Silero 静音过滤
+
+打开后，侧车转写前先用 Silero VAD 判断有没有人声，没有就直接返回空文字，省掉一次模型推理。它由外部模块 `silero_gate` 提供，本仓库不带（许可情况见 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)）。打开步骤：
+
+1. 把 `silero_gate` 装进运行侧车的那个 Python 环境：`pip install` 装它的包，或者把 `silero_gate.py` 所在的目录加进 `PYTHONPATH`。
+2. 不要设 `ASR_DISABLE_SILERO_GATE=1`，设了就总是关。
+3. 重启侧车。日志应有 `Silero gate on`，`curl http://127.0.0.1:8090/health/gate` 返回模块自己报告的状态，不再是 `{"profile":"disabled","worker_ready":false}`。
+
+模块装了但导入失败（比如它自己缺依赖），或者 `Gate()` 初始化出错（比如找不到它的模型文件）时，侧车照样启动、每段都转写，日志写 `Silero gate off: silero_gate is there but cannot be imported (…)` 或 `Silero gate off: silero_gate.Gate() failed to initialize (…)`，括号里是出错原因。
+
+侧车对这个模块的要求：`silero_gate.Gate()` 不带参数就能构造；`gate.test(samples)` 接 16 kHz 单声道 float32 数组，没有人声时返回 `"rejected"`，否则返回别的状态字符串；还要有 `gate.lock`（可以 `with` 的锁）、`gate.start()`（启动时预热）、`gate.close()`（退出时调用）和 `gate.health()`（返回 `/health/gate` 的 JSON 字典）。
 
 ## 4. 建数据目录、入库示例录音、查询
 
@@ -289,7 +302,6 @@ cat > ~/.config/systemd/user/reeng-asr.service <<'EOF'
 Description=reEng ASR sidecar (SenseVoiceSmall)
 
 [Service]
-Environment=ASR_DISABLE_SILERO_GATE=1
 ExecStart=%h/reeng/.venv/bin/python %h/reeng/adapters/win_asr/server.py
 Restart=on-failure
 RestartSec=10
@@ -415,7 +427,6 @@ systemctl --user enable --now reeng-vault.timer reeng-mcp-gateway.service
 mkdir -p ~/Library/LaunchAgents ~/reeng-data/logs
 PY="$HOME/reeng/.venv/bin/python"
 ENVS="<key>REENG_DATA</key><string>$HOME/reeng-data</string>
-    <key>ASR_DISABLE_SILERO_GATE</key><string>1</string>
     <key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>"
 
 cat > ~/Library/LaunchAgents/com.reeng.asr.plist <<EOF
@@ -495,7 +506,6 @@ tail -n 3 ~/reeng-data/logs/semantic_tick.log ~/reeng-data/logs/ingest.log ~/ree
 
    ```powershell
    [Environment]::SetEnvironmentVariable("REENG_DATA", "$HOME\reeng-data", "User")
-   [Environment]::SetEnvironmentVariable("ASR_DISABLE_SILERO_GATE", "1", "User")
    ```
 
    模型不在默认位置时，同样设 `SENSEVOICE_MODEL_DIR`、`REENG_SPEAKER_MODEL`、`REENG_EMBED_MODEL_DIR`、`REENG_OCR_MODEL_DIR`。
@@ -568,16 +578,41 @@ tail -n 3 ~/reeng-data/logs/semantic_tick.log ~/reeng-data/logs/ingest.log ~/ree
 }
 ```
 
+### 用 HTTP 方式（必须配 token）
+
+客户端不能自己起进程、要连一个地址时，用 `--transport http`（Streamable HTTP，地址 `/mcp`）。这种方式**必须配 token**，本机地址也一样：隧道和反向代理会把外面的请求变成本机请求。没配 token 时它拒绝启动，并在错误信息里说明怎么配。
+
+生成一个随机 token 存进只有自己能读的文件，再启动：
+
+```bash
+cd ~/reeng && . .venv/bin/activate && export REENG_DATA=~/reeng-data
+mkdir -p ~/.config/reeng
+python -c "import secrets; print(secrets.token_hex(32))" > ~/.config/reeng/mcp_token
+chmod 600 ~/.config/reeng/mcp_token
+python core/gateway/reeng_mcp.py --transport http --token-file ~/.config/reeng/mcp_token
+```
+
+默认听 `127.0.0.1:8766`，用 `--host`、`--port` 改。token 也可以放在环境变量 `REENG_MCP_TOKEN` 里，或用 `--token <token>` 直接给（命令行参数会出现在进程列表里，优先用文件）。`--token-file` 也认 `mcp_gateway.json` 那样的 JSON（读 `mcp_token` 键）。
+
+客户端每个请求都要带 `Authorization: Bearer <token>`（或 `X-API-Key: <token>`），不带或带错返回 `401`。在另一个终端检查：
+
+```bash
+curl -s -X POST http://127.0.0.1:8766/mcp -H 'Content-Type: application/json' \
+  -H "Authorization: Bearer $(cat ~/.config/reeng/mcp_token)" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
+返回工具列表就通了。不要把 token 贴进聊天、截图或提交里；泄露了就重新生成文件、重启服务，旧 token 立即失效。
+
 默认是 `local` 画像、只读。要给云端 Agent（Grok、claude.ai 等）用，见 [云端 MCP 网关接入指南](cloud-mcp-gateway.md)，并先读其中的 [安全建议](cloud-mcp-gateway.md#5-安全建议)：公网上只有 token 一道锁，建议只在本机或私有网络开放。
 
 ## 9. 已知限制
 
 - **转写服务地址固定。** 入库总是请求 `http://127.0.0.1:8090`；ASR 侧车的 `ASR_HOST`、`ASR_PORT` 只改侧车自己听哪里，改了端口入库就找不到它。转写服务必须和 reEng 在同一台机器上、听 8090 端口。
-- **Silero 静音过滤不可用。** ASR 侧车的 `silero_gate` 模块不在本仓库里，必须设 `ASR_DISABLE_SILERO_GATE=1`。
 - **会议检测和 Windows 通知只在 Windows 上工作。** `proactive_meeting_watcher.py` 读的是 Windows 前台窗口；Linux 上可以用 `proactive.json` 的 `linux_notify`（`notify-send`），macOS 上没有系统通知渠道，用 `webhooks`（Bark、钉钉、飞书、Slack 等）。
 - **Slack 备用搬运只能送到 Windows 主机。** `memo_push.py` 在另一台 Linux 机器上运行，经 SSH 调用远端的 `.venv/Scripts/python.exe`，所以 reEng 主机必须是 Windows。主路线（常开收件箱）没有这个限制。
 - **Screenpipe 屏幕来源只在 Windows 上验证过。** 适配器本身不依赖平台，但在 Linux 和 macOS 上没有实测；按 WIN 麦克风对齐手机录音的步骤也依赖它提供的麦克风录音。
-- **Hyprland 窗口传感器只用于 Hyprland 桌面（Linux）。**
+- **Hyprland 窗口传感器只用于 Hyprland 桌面（Linux）。** 用 `--push-url` 推送到网关时要带 token（`--token-file <文件>`，或环境变量 `REENG_MCP_TOKEN`），网关要用 `realtime-serve --allow-write` 启动；没有 token 时传感器拒绝启动（退出码 2），网关回 `401`（token 不对）或 `403`（网关只读）时不再重试，以退出码 3 退出。`http://` 推送时 token 是明文，只在 Tailscale、WireGuard 等加密网络里推送。
 - **语义加工只在 Windows 上自动降低进程优先级。** 其他系统上由服务配置来降（上文 systemd 单元的 `Nice=10`、plist 的 `Nice`），功能不受影响。
 - **没设 `REENG_DATA` 时不会自动建库。** 这是有意的保护：防止漏设变量后在默认目录里新建一个空库，让旧数据像是消失了。第一次安装时设好变量，或者把数据放在别处并设变量指过去。
 - **`config.json` 的 `reference_clock` 只在第一次建库时生效。**
@@ -591,7 +626,9 @@ tail -n 3 ~/reeng-data/logs/semantic_tick.log ~/reeng-data/logs/ingest.log ~/ree
 | 入库卡住或报连接被拒（`Connection refused`、`urlopen error`） | ASR 侧车没起来：`curl http://127.0.0.1:8090/health` 检查；看侧车的日志或 `systemctl --user status reeng-asr` |
 | `query search` 的中文参数或输出在 Windows 上乱码 | PowerShell 5.1 没按 UTF-8 处理：先运行 `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8` 和 `$env:PYTHONUTF8 = "1"`；存成 `.ps1` 时用带 BOM 的 UTF-8 |
 | Windows 上 `tar` 解 `.tar.bz2` 报 `unable to run program "bzip2 -d"` | 系统自带的 `tar.exe` 不支持，改用 Python `tarfile`（见第 3 步） |
-| 侧车启动报 `No module named 'silero_gate'` | 没设 `ASR_DISABLE_SILERO_GATE=1` |
+| 侧车日志 `Silero gate off: …` | 静音过滤没开，转写照常。要开见第 3 步的「可选：Silero 静音过滤」 |
+| `reeng_mcp.py --transport http` 报 `needs a Bearer token and none is configured` | 没配 token，按第 8 节「用 HTTP 方式」生成并用 `--token-file` 给它；本机 Agent 可以改用默认的 stdio 方式 |
+| `reeng_ingest.py mcp-serve` / `realtime-serve` 报 `the gateway needs a Bearer token and none is configured` | 同上，没配 token；听 `127.0.0.1` 时也要配。用 `--token-file` 或 `REENG_MCP_TOKEN` 给它 |
 | 侧车启动报 `Model file not found … (set SENSEVOICE_MODEL_DIR)` | 模型不在默认目录，或目录里缺 `model.int8.onnx` / `tokens.txt` |
 | `inbox: no …/inbox.json` | 没部署收件箱却启用了收件箱拉取，停用它；或按第 7 步写 `inbox.json` |
 | `inbox: <n> waiting, but SenseVoice is not up yet; next round` | 收件箱有录音，但 ASR 侧车没在运行；起好后下一轮自动处理 |

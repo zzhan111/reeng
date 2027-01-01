@@ -632,7 +632,7 @@ _SPK_REF_RE = re.compile(r'spk:[\w.:-]*\w')
 def resolve_speaker_ref(text: Any, names: dict[str, str]) -> str:
     """The speaker_ref an extraction means by `text`; the text itself when it names no speaker (「对方」, 「团队」).
 
-    The model reads lines labelled 「说话人 2 (spk:win:2)」 and mostly writes back a part of the label: 「老大」,
+    The model reads lines labelled 「说话人 2 (spk:win:2)」 and mostly writes back a part of the label: 「张三」,
     「说话人2」, 「240」. `names` maps the speakers of the scene to the names in those labels.
     """
     s = str(text or '').strip()

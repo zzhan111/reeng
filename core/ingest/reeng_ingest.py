@@ -674,7 +674,7 @@ HINT_RE = re.compile(
 
 def parse_hint(text, ref_utc_ms):
     """A start time the person typed (their own time zone), e.g. '12-04 15:30', '2026/12/4 15:30', '15:30'.
-    A bare time means the latest such moment before ref_utc_ms. Returns UTC ms or None."""
+    A bare time, or a date without a year, means the latest such moment before ref_utc_ms. Returns UTC ms or None."""
     if not text:
         return None
     text = text.strip()
@@ -692,6 +692,11 @@ def parse_hint(text, ref_utc_ms):
         return None
     if not m['mo'] and t > ref:
         t -= dt.timedelta(days=1)
+    elif not m['y'] and t > ref:                             # '12-03' typed in January is last December
+        try:
+            t = t.replace(year=t.year - 1)
+        except ValueError:                                    # 02-29 has no date in the year before
+            return None
     return int(t.timestamp() * 1000)
 
 
@@ -1406,6 +1411,27 @@ def _run_timeline_cli(argv):
     return 0
 
 
+def _gateway_token_or_exit(ap, a):
+    """Return the gateway's Bearer token, or exit with status 2 when none is configured.
+
+    Loopback hosts need it too: a tunnel or proxy in front of the port makes loopback requests come from anywhere.
+    """
+    from gateway import realtime_api as gw_rt
+
+    try:
+        token = gw_rt.load_auth_token(token=a.token, token_env=a.token_env, token_file=a.token_file)
+    except (OSError, ValueError) as exc:
+        ap.error(f'cannot read --token-file {a.token_file}: {exc}')
+    if not token:
+        ap.error(
+            'the gateway needs a Bearer token and none is configured. Generate one with\n'
+            '  python -c "import secrets; print(secrets.token_hex(32))"\n'
+            f'and pass it with {a.token_env}=<token>, --token-file <file holding the token>, or --token <token>. '
+            'Clients send it as "Authorization: Bearer <token>".'
+        )
+    return token
+
+
 def main(argv):
     with contextlib.suppress(AttributeError):
         sys.stdout.reconfigure(encoding='utf-8')     # Windows console code page would choke on titles
@@ -1450,14 +1476,10 @@ def main(argv):
         ap.add_argument('--token-file', default=None)
         ap.add_argument('--audit-log', default=None)
         ap.add_argument('--rate-limit-rpm', type=int, default=0)
-        ap.add_argument('--insecure-no-auth', action='store_true')
         a = ap.parse_args(argv[2:])
         if a.mcp_profile == 'cloud' and a.allow_write:
             ap.error('--allow-write is forbidden when --mcp-profile cloud is selected')
-        token = gw_rt.load_auth_token(token=a.token, token_env=a.token_env, token_file=a.token_file)
-        is_loopback = str(a.host).strip() in ('127.0.0.1', 'localhost', '::1')
-        if not is_loopback and not token and not a.insecure_no_auth:
-            ap.error('Refusing to bind on non-loopback host without --token / --token-file / REENG_MCP_TOKEN')
+        token = _gateway_token_or_exit(ap, a)
         gw_rt.serve_realtime(
             DB_PATH,
             host=a.host,
@@ -1489,18 +1511,12 @@ def main(argv):
         ap.add_argument('--audit-log', default=os.path.join(os.path.dirname(DB_PATH), 'logs', 'mcp_audit.jsonl'))
         ap.add_argument('--rate-limit-rpm', type=int, default=60)
         ap.add_argument('--write-rate-limit-rpm', type=int, default=10)
-        ap.add_argument('--insecure-no-auth', action='store_true')
         a = ap.parse_args(argv[2:])
         if a.profile == 'cloud' and a.allow_write:
             ap.error('--allow-write is forbidden when --profile cloud is selected')
         if a.allow_cloud_speaker_write and a.profile != 'cloud':
             ap.error('--allow-cloud-speaker-write requires --profile cloud')
-        token = gw_rt.load_auth_token(token=a.token, token_env=a.token_env, token_file=a.token_file)
-        if not token and not a.insecure_no_auth:
-            ap.error(
-                'mcp-serve requires --token / --token-file / REENG_MCP_TOKEN (or explicit --insecure-no-auth for local '
-                'testing)'
-            )
+        token = _gateway_token_or_exit(ap, a)
         c_writes = gw_mcp._CLOUD_PERMITTED_WRITE_TOOLS if a.allow_cloud_speaker_write else None
         gw_rt.serve_realtime(
             DB_PATH,

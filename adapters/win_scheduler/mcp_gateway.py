@@ -85,6 +85,7 @@ def main() -> int:
         c_writes = gw_mcp._CLOUD_PERMITTED_WRITE_TOOLS if cloud_speaker_write else None
         allowed_origins = gcfg.get('allowed_origins')
         oauth_config = gcfg.get('oauth') if isinstance(gcfg.get('oauth'), dict) else None
+        trusted_proxy_header = gw_rt.normalize_trusted_proxy_header(gcfg.get('trusted_proxy_header', 'none'))
         _write_log({
             'ok': True,
             'event': 'starting',
@@ -97,6 +98,7 @@ def main() -> int:
             'rate_limit_rpm': rate_limit_rpm,
             'write_rate_limit_rpm': write_rate_limit_rpm,
             'oauth_label': (oauth_config or {}).get('label') if oauth_config else None,
+            'trusted_proxy_header': trusted_proxy_header,
         })
         gw_rt.serve_realtime(
             ri.DB_PATH,
@@ -113,6 +115,7 @@ def main() -> int:
             write_rate_limit_rpm=write_rate_limit_rpm,
             allowed_origins=allowed_origins if isinstance(allowed_origins, list) else None,
             oauth_config=oauth_config,
+            trusted_proxy_header=trusted_proxy_header,
         )
         _write_log({'ok': True, 'event': 'stopped'})
         return 0

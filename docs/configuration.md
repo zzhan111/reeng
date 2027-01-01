@@ -127,12 +127,13 @@
 | `cloud_speaker_write` | 是否开放 3 个受控的说话人写入工具 | `false` | `true` |
 | `rate_limit_rpm` | 每个客户端每分钟最多多少次 `/mcp` 请求（`0` 不限） | `60` | `60` |
 | `write_rate_limit_rpm` | 每个客户端每分钟最多多少次写入调用 | `10` | `10` |
+| `trusted_proxy_header` | 从哪里认出客户端的真实来源 IP，用于限流和审计日志的 `client_ip`。`none`：只用 TCP 对端地址，不信任何请求头；`cf-connecting-ip`：Cloudflare Tunnel 后面用，对端是本机（回环地址）时取 `CF-Connecting-IP`；`x-forwarded-for-rightmost`：Tailscale serve / Funnel 后面用，对端是本机时取 `X-Forwarded-For` 最右边一项。头不存在或不是合法 IP 时退回对端地址。写别的值网关拒绝启动（日志 `event: error`，错误含 `trusted_proxy_header`，退出码 1）。说明见 [来源 IP 与限流](cloud-mcp-gateway.md#来源-ip-与限流) | `"none"`（隧道进来的请求共用一个限流桶，审计里来源 IP 显示 `127.0.0.1`） | `"cf-connecting-ip"` |
 | `allowed_origins` | 允许跨域访问的网页来源列表（CORS）；`["*"]` 允许任何来源。写了就只允许列表里的来源 | 无：网关有 token（总是有）时允许任何来源的网页跨域调用（仍要带 token） | `["https://claude.ai"]` |
 | `oauth` | 内置 OAuth 层（给只支持 OAuth 的客户端，如 claude.ai）。字段见下 | 无（关闭） | 见模板 |
 | `oauth.enabled` | 是否开启 | `true`（写了 `oauth` 对象就开启） | `true` |
 | `oauth.label` | 用 `mcp_tokens` 里哪个标签的 token 作为授权页口令和签名密钥 | 无，必填；不是已配置的标签时网关启动报错 `oauth label … is not a configured token label` | `"client_a"` |
 | `oauth.public_base_url` | 网关的公网地址（不带 `/mcp`），写进 OAuth 元数据给客户端 | 不设时用 `https://<请求里的 Host 头>`；在反向代理或隧道后面时，Host 可能不是公网地址，建议写明 | `"https://<your-host>.<your-tailnet>.ts.net"` |
-| `oauth.redirect_prefixes` | 允许的 OAuth 回调地址前缀，回调地址必须以其中之一开头 | `["https://claude.ai/", "https://claude.com/"]`（不设或写空列表时） | `["https://claude.ai/"]` |
+| `oauth.redirect_prefixes` | 允许的 OAuth 回调地址前缀。只接受 `https://` 地址，不能带查询串或 `#`，写错时网关启动报错。回调地址按协议、主机名、端口（不写按 443）完全相同，且路径落在前缀路径的 `/` 边界上才算匹配：前缀 `https://app.example.com/api` 接受 `/api` 和 `/api/cb`，不接受 `/apix` 和 `https://app.example.com.evil.example/`。回调地址里有空白、换行等控制字符、非 ASCII 字符、反斜杠、`#` 或 `.`/`..` 路径段时一律拒绝，主机段含 `@` 时拒绝 | `["https://claude.ai/", "https://claude.com/"]`（不设或写空列表时） | `["https://claude.ai/"]` |
 
 ## proactive.json（主动提醒）
 
@@ -205,7 +206,7 @@
 
 | 变量 | 含义 | 默认值 | 没设时 |
 | --- | --- | --- | --- |
-| `REENG_MCP_TOKEN` | HTTP MCP 的 Bearer token：`reeng_mcp.py --transport http`、`reeng_ingest.py mcp-serve` / `realtime-serve` 在没给 `--token` / `--token-file` 时读它；`mcp_gateway.py` 在 `mcp_gateway.json` 里没有 token 时读它 | 无 | `mcp-serve` 和 `mcp_gateway.py` **拒绝启动**；`reeng_mcp.py` 和 `realtime-serve` 在非本机地址上拒绝启动，在 `127.0.0.1` 上**不鉴权**照常启动（风险见 MCP 安全建议） |
+| `REENG_MCP_TOKEN` | HTTP 网关的 Bearer token：`reeng_mcp.py --transport http`、`reeng_ingest.py mcp-serve` / `realtime-serve` 在没给 `--token` / `--token-file` 时读它；`mcp_gateway.py` 在 `mcp_gateway.json` 里没有 token 时读它；Hyprland 窗口传感器带 `--push-url` 推送、没给 `--token-file` 时读它 | 无 | `reeng_mcp.py --transport http`、`mcp-serve`、`realtime-serve` 和 `mcp_gateway.py` **拒绝启动**，听 `127.0.0.1` 时也一样；带 `--push-url` 的 Hyprland 传感器也拒绝启动 |
 | `REENG_MCP_GATEWAY_CONFIG` | `mcp_gateway.json` 的路径 | `<REENG_DATA>/mcp_gateway.json` | 用默认路径 |
 | `REENG_PROACTIVE_CONFIG` | `proactive.json` 的路径 | `<REENG_DATA>/proactive.json` | 用默认路径 |
 | `REENG_VAULTS_DIR` | 每日 Vault 备份的目录 | `<REENG_DATA>/vaults` | 用默认路径 |
@@ -216,7 +217,7 @@
 | 变量 | 含义 | 默认值 | 没设或找不到时 |
 | --- | --- | --- | --- |
 | `SENSEVOICE_MODEL_DIR` | SenseVoiceSmall ONNX 目录，里面要有 `model.int8.onnx` 和 `tokens.txt` | `~/.cache/reeng/models/sensevoice-small` | 服务**启动失败**，报 `Model file not found … (set SENSEVOICE_MODEL_DIR)` |
-| `ASR_DISABLE_SILERO_GATE` | 设为 `1` 关闭 Silero 静音过滤 | 未设（开启） | 开启时要导入 `silero_gate` 模块，它不在本仓库里，所以**必须设为 `1`**，否则启动时报 `ModuleNotFoundError: No module named 'silero_gate'` |
+| `ASR_DISABLE_SILERO_GATE` | 设为 `1` 总是关闭 Silero 静音过滤 | 未设：装了 `silero_gate` 模块（不在本仓库里）就开，没装就关 | 没装模块时照常启动，日志写 `Silero gate off: …`；打开方法见安装指南第 3 步 |
 | `SENSEVOICE_NUM_THREADS` | 推理线程数 | `4` | 用默认值 |
 | `ASR_HOST` | 监听地址 | `127.0.0.1` | 用默认值 |
 | `ASR_PORT` | 监听端口 | `8090` | 用默认值；入库固定连 `127.0.0.1:8090`，改端口后入库会找不到转写服务 |

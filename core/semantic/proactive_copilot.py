@@ -272,26 +272,41 @@ def _row_to_dispatch(row: sqlite3.Row) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
+# The script is a constant: titles and bodies come from meetings, chats and webhooks, so they reach PowerShell only
+# as data in REENG_TOAST_XML and never as script text.
+_WIN_TOAST_PS = (
+    "$ErrorActionPreference = 'Stop'; "
+    "[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | "
+    "Out-Null; "
+    "[Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime] | "
+    "Out-Null; "
+    "$doc = New-Object Windows.Data.Xml.Dom.XmlDocument; $doc.LoadXml($env:REENG_TOAST_XML); "
+    "$toast = New-Object Windows.UI.Notifications.ToastNotification $doc; "
+    "$appId = '{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\\WindowsPowerShell\\v1.0\\powershell.exe'; "
+    "[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($appId).Show($toast)"
+)
+# Characters XML 1.0 does not allow: C0 controls other than tab/LF/CR, lone surrogates, U+FFFE and U+FFFF
+_XML_INVALID_RE = re.compile('[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]')
+
+
+def _win_toast_xml(title: str, body: str) -> str:
+    def text(s: str, limit: int) -> str:
+        return _xml_escape(_XML_INVALID_RE.sub('', s)[:limit], {'"': '&quot;', "'": '&apos;'})
+
+    return (
+        '<toast><visual><binding template="ToastGeneric">'
+        f'<text>{text(title, 80)}</text><text>{text(body, 240)}</text>'
+        '</binding></visual></toast>'
+    )
+
+
 def _send_win_toast(title: str, body: str) -> dict[str, Any]:
     if sys.platform != 'win32':
         return {'ok': False, 'skipped': 'not_win32'}
-    t_esc = _xml_escape(title[:80])
-    b_esc = _xml_escape(body[:240])
-    ps_script = (
-        "[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | "
-        "Out-Null; "
-        "[Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime] | "
-        "Out-Null; "
-        "$xml = '<toast><visual><binding template=\"ToastGeneric\""
-        f"><text>{t_esc}</text><text>{b_esc}</text></binding></visual></toast>'; "
-        "$doc = New-Object Windows.Data.Xml.Dom.XmlDocument; $doc.LoadXml($xml); "
-        "$toast = New-Object Windows.UI.Notifications.ToastNotification $doc; "
-        "$appId = '{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\\WindowsPowerShell\\v1.0\\powershell.exe'; "
-        "[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($appId).Show($toast)"
-    )
     try:
         proc = subprocess.run(
-            ['powershell', '-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', ps_script],
+            ['powershell', '-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', _WIN_TOAST_PS],
+            env={**os.environ, 'REENG_TOAST_XML': _win_toast_xml(title, body)},
             capture_output=True,
             text=True,
             timeout=15,

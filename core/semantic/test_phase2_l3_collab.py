@@ -589,7 +589,7 @@ class Phase2Tests(unittest.TestCase):
 
     def test_facts_about_a_person_carry_their_ref_and_are_found_by_name(self) -> None:
         people = [
-            {'speaker_ref': 'spk:person:laoda', 'display_name': '老大'},
+            {'speaker_ref': 'spk:person:b', 'display_name': '张三'},
             {'speaker_ref': 'spk:win:2', 'display_name': '说话人 2'},
         ]
         # An extraction of an older version: it kept the words of the model
@@ -603,7 +603,7 @@ class Phase2Tests(unittest.TestCase):
                     'item_id': 'dec_01',
                     'statement': '采用二档报价',
                     'scope': '报价',
-                    'decided_by': ['老大'],
+                    'decided_by': ['张三'],
                     'confidence': 0.9,
                 }
             ],
@@ -618,7 +618,7 @@ class Phase2Tests(unittest.TestCase):
                 }
             ],
         )
-        sdb.rename_speaker(self.con, 'spk:person:laoda', '老大')
+        sdb.rename_speaker(self.con, 'spk:person:b', '张三')
         l3.distill_l3_memory(self.con, scene_ids=['scn_boss'], now_ms=T0 + 200_000)
 
         def facts() -> dict[str, tuple[str, str]]:
@@ -629,12 +629,12 @@ class Phase2Tests(unittest.TestCase):
 
         first = facts()
         self.assertEqual(
-            {k: v[0] for k, v in first.items()}, {'采用二档报价': 'spk:person:laoda', '发报价表': 'spk:win:2'}
+            {k: v[0] for k, v in first.items()}, {'采用二档报价': 'spk:person:b', '发报价表': 'spk:win:2'}
         )
 
         # Facts distilled by that version have the words as their subject: the next distill corrects them in place
         self.con.execute(
-            "UPDATE memory_facts SET subject_ref = '老大', source_item_id = 'dec_07' WHERE fact_type = 'decision'"
+            "UPDATE memory_facts SET subject_ref = '张三', source_item_id = 'dec_07' WHERE fact_type = 'decision'"
         )
         self.con.execute("UPDATE l3_distill_runs SET distill_ver = 'l3.v1'")
         self.con.commit()
@@ -646,7 +646,7 @@ class Phase2Tests(unittest.TestCase):
         def found(**kw: str) -> list[str]:
             return [f['object_value'] for f in l3.query_memory_facts(self.con, **kw)['facts']]
 
-        self.assertEqual((found(query='老大'), found(subject='老大')), (['采用二档报价'], ['采用二档报价']))
+        self.assertEqual((found(query='张三'), found(subject='张三')), (['采用二档报价'], ['采用二档报价']))
         sdb.rename_speaker(self.con, 'spk:win:2', '贾宝玉')
         self.assertEqual((found(query='贾宝玉'), found(subject='贾宝玉')), (['发报价表'], ['发报价表']))
         self.assertEqual(found(query='说话人'), [])

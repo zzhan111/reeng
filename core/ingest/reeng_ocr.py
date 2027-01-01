@@ -105,8 +105,8 @@ def _sort_and_filter_items(raw_items: list[tuple[Any, str, float]], min_score: f
     return lines
 
 
-def parse_rapidocr_output(result: Any, *, min_score: float = DEFAULT_MIN_SCORE) -> list[str]:
-    """Extract sorted lines from either `rapidocr` (v2/v3) or `rapidocr_onnxruntime` (v1) results."""
+def _raw_items(result: Any) -> list[tuple[Any, str, float]]:
+    """(box, text, score) items from either `rapidocr` (v2/v3) or `rapidocr_onnxruntime` (v1) results."""
     if result is None:
         return []
     raw_items: list[tuple[Any, str, float]] = []
@@ -123,7 +123,7 @@ def parse_rapidocr_output(result: Any, *, min_score: float = DEFAULT_MIN_SCORE) 
             box = boxes[i] if i < len(boxes) else None
             sc = scores[i] if i < len(scores) else 1.0
             raw_items.append((box, str(txt or ''), float(sc)))
-        return _sort_and_filter_items(raw_items, min_score)
+        return raw_items
 
     # rapidocr_onnxruntime 1.x returns (dt_boxes_or_items, elapse)
     seq = result
@@ -136,7 +136,37 @@ def parse_rapidocr_output(result: Any, *, min_score: float = DEFAULT_MIN_SCORE) 
                     raw_items.append((item[0], str(item[1] or ''), float(item[2] or 0.0)))
                 elif len(item) == 2:
                     raw_items.append((None, str(item[0] or ''), float(item[1] or 1.0)))
-    return _sort_and_filter_items(raw_items, min_score)
+    return raw_items
+
+
+def parse_rapidocr_output(result: Any, *, min_score: float = DEFAULT_MIN_SCORE) -> list[str]:
+    """Extract sorted lines from either `rapidocr` (v2/v3) or `rapidocr_onnxruntime` (v1) results."""
+    return _sort_and_filter_items(_raw_items(result), min_score)
+
+
+def parse_rapidocr_boxes(
+    result: Any, *, min_score: float = DEFAULT_MIN_SCORE
+) -> list[tuple[tuple[int, int, int, int], str, float]]:
+    """Text boxes as ((left, top, right, bottom), text, score) in the input image's pixels, in detection order.
+
+    Drops empty text, scores below min_score and boxes without coordinates (which cannot be placed on screen).
+    """
+    out: list[tuple[tuple[int, int, int, int], str, float]] = []
+    for box, txt, score in _raw_items(result):
+        line = str(txt or '').strip()
+        if not line or float(score) < min_score or box is None:
+            continue
+        try:
+            pts = list(box)
+            xs = [float(p[0]) for p in pts]
+            ys = [float(p[1]) for p in pts]
+        except (TypeError, ValueError, IndexError):
+            continue
+        if not xs:
+            continue
+        rect = (int(round(min(xs))), int(round(min(ys))), int(round(max(xs))), int(round(max(ys))))
+        out.append((rect, line, float(score)))
+    return out
 
 
 class RapidOCREngine:
@@ -260,6 +290,12 @@ class RapidOCREngine:
             'elapsed_ms': elapsed_ms,
             'line_count': len(lines),
         }
+
+    def extract_boxes(
+        self, image: Any, *, min_score: float = DEFAULT_MIN_SCORE
+    ) -> list[tuple[tuple[int, int, int, int], str, float]]:
+        """OCR text boxes of an image path or an in-memory BGR array (see parse_rapidocr_boxes)."""
+        return parse_rapidocr_boxes(self._ensure_engine()(image), min_score=min_score)
 
 
 _DEFAULT_ENGINE: RapidOCREngine | None = None

@@ -1,15 +1,19 @@
 """Tests for the proactive copilot: meeting detection, cooldown, digests, webhooks and the MCP/HTTP feed."""
 from __future__ import annotations
 
+import ast
 import http.server
 import json
 import os
 import sqlite3
+import subprocess
 import sys
 import tempfile
 import threading
+import types
 import unittest
 import urllib.request
+import xml.etree.ElementTree as ET
 from unittest import mock
 
 _CORE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
@@ -325,14 +329,18 @@ class ProactiveCopilotTests(unittest.TestCase):
             self.assertEqual(json.loads(resp['result']['content'][0]['text'])['items'], [])
 
             # 5. Verify HTTP GET /v1/proactive/feed
-            rt = ReEngRealtimeServer(('127.0.0.1', 0), db_path=self.db_path, allow_write=False)
+            rt = ReEngRealtimeServer(
+                ('127.0.0.1', 0), db_path=self.db_path, allow_write=False, auth_token='copilot-test-token'
+            )
             rt_port = rt.server_address[1]
             rt_th = threading.Thread(target=rt.serve_forever, kwargs={'poll_interval': 0.05}, daemon=True)
             rt_th.start()
             try:
-                with _DIRECT_OPENER.open(
-                    f'http://127.0.0.1:{rt_port}/v1/proactive/feed?trigger_kind=pre_meeting_brief', timeout=5
-                ) as r:
+                feed_req = urllib.request.Request(
+                    f'http://127.0.0.1:{rt_port}/v1/proactive/feed?trigger_kind=pre_meeting_brief',
+                    headers={'Authorization': 'Bearer copilot-test-token'},
+                )
+                with _DIRECT_OPENER.open(feed_req, timeout=5) as r:
                     hfeed = json.loads(r.read().decode('utf-8'))
                 self.assertEqual(hfeed['count'], 1)
                 self.assertEqual(hfeed['items'][0]['trigger_kind'], 'pre_meeting_brief')
@@ -342,6 +350,108 @@ class ProactiveCopilotTests(unittest.TestCase):
         finally:
             hook_srv.shutdown()
             hook_srv.server_close()
+
+
+# (payload, expected <text> in the title, expected <text> in the body). Each payload goes into the title and the
+# body in turn; quotes, $(...), backticks, &, ; and line breaks all mean something to PowerShell.
+_TOAST_PAYLOADS = [
+    ("John's standup",) * 3,
+    ("Meet'; Start-Process calc; '",) * 3,
+    ('Say "hi" \'\' """',) * 3,
+    ('$(Start-Process calc)',) * 3,
+    ('@(calc) $env:USERNAME ${env:PATH} $null',) * 3,
+    ("a`'b `$(calc) `n` `0",) * 3,
+    ('x & calc.exe; y | calc && z',) * 3,
+    ('line1\nStart-Process calc\r\nline3', 'line1\nStart-Process calc\nline3', 'line1\nStart-Process calc\nline3'),
+    ('</text></binding></visual></toast><toast>',) * 3,
+    (']]><![CDATA[x]]> &amp; &lt;b&gt;',) * 3,
+    ('a\x00b\x1bc\x0bd\ufffe', 'abcd', 'abcd'),
+    ('Meet\u2019; Start-Process calc; \u2018',) * 3,
+    ("'" * 500, "'" * 80, "'" * 240),
+    ('周会 – 产品评审 😀',) * 3,
+]
+_TOAST_ARGV = ['powershell', '-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command']
+
+
+class WinToastTests(unittest.TestCase):
+    def _send(self, title: str, body: str, *, platform: str = 'win32', rc: int = 0) -> tuple[dict, mock.Mock]:
+        run = mock.Mock(return_value=subprocess.CompletedProcess([], rc, stdout='', stderr='boom' if rc else ''))
+        with (
+            mock.patch.object(pro, 'sys', types.SimpleNamespace(platform=platform)),
+            mock.patch.object(pro.subprocess, 'run', run),
+        ):
+            return pro._send_win_toast(title, body), run
+
+    def test_toast_text_reaches_the_script_only_as_xml_data(self) -> None:
+        neutral = 'Standup in 5 minutes'
+        for payload, want_title, want_body in _TOAST_PAYLOADS:
+            for slot, title, body, want in (
+                ('title', payload, neutral, [want_title, neutral]),
+                ('body', neutral, payload, [neutral, want_body]),
+            ):
+                with self.subTest(payload=payload[:40], slot=slot):
+                    res, run = self._send(title, body)
+                    self.assertEqual(res, {'ok': True})
+                    run.assert_called_once()
+                    argv = run.call_args.args[0]
+                    self.assertEqual(argv, [*_TOAST_ARGV, pro._WIN_TOAST_PS])
+                    self.assertIs(argv[-1], pro._WIN_TOAST_PS)
+                    joined, fixed = ' '.join(argv), ' '.join([*_TOAST_ARGV, pro._WIN_TOAST_PS])
+                    for i in range(len(payload) - 2):
+                        frag = payload[i:i + 3]
+                        if frag not in fixed:  # short fragments like 'Pro' also occur in '-NoProfile'
+                            self.assertNotIn(frag, joined)
+                    env = run.call_args.kwargs['env']
+                    xml = env['REENG_TOAST_XML']
+                    self.assertEqual({k: v for k, v in env.items() if k != 'REENG_TOAST_XML'}, dict(os.environ))
+                    self.assertNotIn("'", xml)
+                    self.assertEqual(xml.count('"'), 2)
+                    self.assertIn('template="ToastGeneric"', xml)
+                    self.assertEqual([t.text or '' for t in ET.fromstring(xml).iter('text')], want)
+
+    def test_toast_script_is_a_constant_that_no_text_is_formatted_into(self) -> None:
+        with open(pro.__file__, encoding='utf-8') as f:
+            tree = ast.parse(f.read())
+        assigns = [
+            n for n in tree.body
+            if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == '_WIN_TOAST_PS' for t in n.targets)
+        ]
+        self.assertEqual(len(assigns), 1)
+        self.assertIsInstance(assigns[0].value, ast.Constant)
+        self.assertIsInstance(assigns[0].value.value, str)
+        self.assertIn('$env:REENG_TOAST_XML', pro._WIN_TOAST_PS)
+
+        funcs = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
+        for name in ('_send_win_toast', '_win_toast_xml'):
+            for node in ast.walk(funcs[name]):
+                self.assertFalse(isinstance(node, ast.BinOp) and isinstance(node.op, ast.Mod), name)
+                self.assertFalse(
+                    isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == 'format',
+                    name,
+                )
+        for node in ast.walk(funcs['_win_toast_xml']):  # its only f-string puts XML tags around the text
+            if isinstance(node, ast.JoinedStr):
+                for part in node.values:
+                    if isinstance(part, ast.Constant):
+                        self.assertRegex(part.value, r'^(</?[a-z]+( template="ToastGeneric")?>)*$')
+        runs = [
+            n for n in ast.walk(funcs['_send_win_toast'])
+            if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == 'run'
+        ]
+        self.assertEqual(len(runs), 1)
+        argv = runs[0].args[0]
+        self.assertIsInstance(argv, ast.List)
+        self.assertTrue(all(isinstance(e, ast.Constant) for e in argv.elts[:-1]))
+        self.assertIsInstance(argv.elts[-1], ast.Name)
+        self.assertEqual(argv.elts[-1].id, '_WIN_TOAST_PS')
+        self.assertFalse(any(isinstance(n, (ast.JoinedStr, ast.BinOp)) for n in ast.walk(argv)))
+
+    def test_toast_reports_failures_and_skips_off_windows(self) -> None:
+        res, run = self._send('t', 'b', rc=1)
+        self.assertEqual(res, {'ok': False, 'error': 'boom'})
+        res, run = self._send('t', 'b', platform='linux')
+        self.assertEqual(res, {'ok': False, 'skipped': 'not_win32'})
+        run.assert_not_called()
 
 
 if __name__ == '__main__':

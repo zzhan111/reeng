@@ -1877,7 +1877,6 @@ def main(argv: list[str] | None = None) -> int:
         '--write-rate-limit-rpm', type=int, default=10,
         help='Max /mcp write tool calls per minute per client (0 disables)',
     )
-    ap.add_argument('--insecure-no-auth', action='store_true', help='Allow non-loopback HTTP bind without Bearer token')
     args = ap.parse_args(argv)
     if not os.path.exists(args.db):
         ap.error(f'ReEng database not found: {args.db} (set REENG_DATA to the data directory, or pass --db)')
@@ -1889,10 +1888,20 @@ def main(argv: list[str] | None = None) -> int:
     if args.transport == 'http':
         from gateway import realtime_api as rt_api
 
-        token = rt_api.load_auth_token(token=args.token, token_env=args.token_env, token_file=args.token_file)
-        is_loopback = str(args.host).strip() in ('127.0.0.1', 'localhost', '::1')
-        if not is_loopback and not token and not args.insecure_no_auth:
-            ap.error('Refusing to bind HTTP MCP on non-loopback host without --token / --token-file / REENG_MCP_TOKEN')
+        try:
+            token = rt_api.load_auth_token(token=args.token, token_env=args.token_env, token_file=args.token_file)
+        except (OSError, ValueError) as exc:
+            ap.error(f'cannot read --token-file {args.token_file}: {exc}')
+        # Every HTTP request must carry the token, also on 127.0.0.1: a tunnel or proxy in front of the port
+        # makes loopback requests come from anywhere.
+        if not token:
+            ap.error(
+                '--transport http needs a Bearer token and none is configured. Generate one with\n'
+                '  python -c "import secrets; print(secrets.token_hex(32))"\n'
+                f'and pass it with {args.token_env}=<token>, --token-file <file holding the token>, or --token '
+                '<token>. Clients send it as "Authorization: Bearer <token>". Local agents can use the default '
+                'stdio transport, which needs no token.'
+            )
         rt_api.serve_realtime(
             args.db,
             host=args.host,

@@ -1,6 +1,7 @@
 """test_phase4_sovereign.py — End-to-end tests for Phase 4 Sovereign Vault, sensors, and model hot-swap recompute."""
 from __future__ import annotations
 
+import io
 import json
 import os
 import socket
@@ -562,10 +563,165 @@ class Phase4SovereignTests(unittest.TestCase):
             server.listen(1)
             peer = threading.Thread(target=hyprland, args=(server,))
             peer.start()
-            res = hypr_sns.run_live_hyprland_sensor(push_url='http://win/v1/sensors/spans', duration_s=5)
+            res = hypr_sns.run_live_hyprland_sensor(
+                push_url='http://win/v1/sensors/spans', push_token='sensor-test-token', duration_s=5
+            )
             peer.join()
         self.assertEqual(res['spans_emitted'], 3)
         self.assertEqual(pushes, [titles[:1], titles[:2], titles[2:]])
+
+    def _run_sensor_main(
+        self, argv: list[str], push: mock.Mock, env: dict[str, str] | None = None
+    ) -> tuple[int, str, str, mock.Mock]:
+        """Run hyprland_sensor.main against a fake Hyprland that sends three meeting windows and hangs up."""
+        hypr_dir = os.path.join(self.tmp.name, 'hypr', 'sig')
+        os.makedirs(hypr_dir, exist_ok=True)
+        sock_path = os.path.join(hypr_dir, '.socket2.sock')
+        if os.path.exists(sock_path):
+            os.unlink(sock_path)
+        events = ''.join(f'activewindow>>chromium,{t} - 腾讯会议\n' for t in ('一', '二', '三')).encode()
+
+        def hyprland(server: socket.socket) -> None:
+            try:
+                conn, _ = server.accept()
+            except OSError:  # main() exited before it looked for Hyprland
+                return
+            with conn:
+                conn.sendall(events)
+
+        clean = {k: v for k, v in os.environ.items() if k not in ('REENG_MCP_TOKEN', 'RECALL_MCP_TOKEN')}
+        clean.update({'HYPRLAND_INSTANCE_SIGNATURE': 'sig', 'XDG_RUNTIME_DIR': self.tmp.name, **(env or {})})
+        out, err = io.StringIO(), io.StringIO()
+        find_socket = mock.Mock(wraps=hypr_sns.find_hyprland_socket2)
+        with (
+            socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as server,
+            mock.patch.dict(os.environ, clean, clear=True),
+            mock.patch.object(hypr_sns, 'push_spans_http', push),
+            mock.patch.object(hypr_sns, 'find_hyprland_socket2', find_socket),
+            mock.patch.object(hypr_sns, 'query_hyprctl_clients', return_value=[]),
+            mock.patch('sys.stdout', out),
+            mock.patch('sys.stderr', err),
+        ):
+            server.bind(sock_path)
+            server.listen(1)
+            server.settimeout(5)
+            peer = threading.Thread(target=hyprland, args=(server,), daemon=True)
+            peer.start()
+            try:
+                rc = hypr_sns.main(argv)
+            except SystemExit as exc:
+                rc = exc.code
+            if find_socket.called:
+                peer.join(6)
+        return rc, out.getvalue(), err.getvalue(), find_socket
+
+    def test_hyprland_sensor_push_needs_a_token(self) -> None:
+        url = 'http://win:8765/v1/sensors/spans'
+        tok_file = os.path.join(self.tmp.name, 'tok.txt')
+        empty_file = os.path.join(self.tmp.name, 'empty.txt')
+        json_file = os.path.join(self.tmp.name, 'tok.json')
+        with open(tok_file, 'w', encoding='utf-8') as f:
+            f.write('file-token\nsecond line\n')
+        open(empty_file, 'w').close()
+
+        # Refused before it looks for Hyprland or sends anything; RECALL_MCP_TOKEN is not a source
+        for argv, env, want in (
+            (['--push-url', url], {}, 'REENG_MCP_TOKEN'),
+            (['--push-url', url], {'RECALL_MCP_TOKEN': 'recall-only-token'}, '--token-file'),
+            (['--push-url', url, '--token-file', empty_file], {'REENG_MCP_TOKEN': 'env-token'}, '--token-file'),
+            (['--push-url', url, '--token-file', os.path.join(self.tmp.name, 'missing')], {},
+             'cannot read --token-file'),
+        ):
+            push = mock.Mock(return_value={})
+            rc, _, err, find_socket = self._run_sensor_main(argv, push, env)
+            self.assertEqual(rc, 2, argv)
+            self.assertIn(want, err)
+            self.assertNotIn('Traceback', err)
+            push.assert_not_called()
+            find_socket.assert_not_called()
+
+        # Spool only needs no token
+        spool = os.path.join(self.tmp.name, 'spool.jsonl')
+        push = mock.Mock(return_value={})
+        rc, out, _, _ = self._run_sensor_main(['--spool', spool], push)
+        self.assertEqual(rc, 0)
+        self.assertEqual(json.loads(out)['spans_emitted'], 3)
+        with open(spool, encoding='utf-8') as f:
+            self.assertEqual(len(f.readlines()), 3)
+        push.assert_not_called()
+
+        # The file wins over the environment; JSON files use the gateway's keys
+        with mock.patch.dict(os.environ, {'REENG_MCP_TOKEN': 'env-token', 'RECALL_MCP_TOKEN': 'recall-token'}):
+            self.assertEqual(hypr_sns.load_push_token(tok_file), 'file-token')
+            self.assertEqual(hypr_sns.load_push_token(None), 'env-token')
+            for key in ('mcp_token', 'token', 'bearer_token'):
+                with open(json_file, 'w', encoding='utf-8') as f:
+                    json.dump({key: ' json-token '}, f)
+                self.assertEqual(hypr_sns.load_push_token(json_file), 'json-token', key)
+        with mock.patch.dict(os.environ, {'RECALL_MCP_TOKEN': 'recall-token'}):
+            os.environ.pop('REENG_MCP_TOKEN', None)
+            self.assertIsNone(hypr_sns.load_push_token(None))
+        with self.assertRaises(ValueError):
+            hypr_sns.run_live_hyprland_sensor(push_url=url)
+
+    def test_hyprland_sensor_stops_when_the_gateway_rejects_the_token(self) -> None:
+        url = 'http://win:8765/v1/sensors/spans'
+        tok_file = os.path.join(self.tmp.name, 'tok.json')
+        with open(tok_file, 'w', encoding='utf-8') as f:
+            json.dump({'mcp_token': 'file-sensor-token'}, f)
+        for code, argv_tok, env, token, fix in (
+            (401, ['--token-file', tok_file], {}, 'file-sensor-token', 'token'),
+            (403, [], {'REENG_MCP_TOKEN': 'env-sensor-token'}, 'env-sensor-token', '--allow-write'),
+        ):
+            spool = os.path.join(self.tmp.name, f'spool-{code}.jsonl')
+            push = mock.Mock(side_effect=urllib.error.HTTPError(url, code, 'rejected', {}, None))
+            rc, out, err, _ = self._run_sensor_main(['--push-url', url, '--spool', spool, *argv_tok], push, env)
+            self.assertEqual(rc, hypr_sns.EXIT_PUSH_REJECTED, code)
+            self.assertEqual(push.call_count, 1, code)  # no retry: the same token is refused every time
+            self.assertEqual(push.call_args.kwargs['token'], token)
+            self.assertIn(f'HTTP {code}', err)
+            self.assertIn('3 spans not sent', err)
+            self.assertIn(fix, err)
+            self.assertNotIn(token, out + err)
+            with open(spool, encoding='utf-8') as f:
+                self.assertEqual(len(f.readlines()), 3)  # the spool keeps everything
+
+    def test_hyprland_sensor_keeps_retrying_when_the_gateway_is_down(self) -> None:
+        url = 'http://win:8765/v1/sensors/spans'
+
+        def failing_once(exc: Exception) -> tuple[mock.Mock, list[int]]:
+            sizes: list[int] = []  # the sensor reuses its list of unsent spans, so count them at call time
+
+            def push(_url: str, spans: list[dict], **_kw: object) -> dict:
+                sizes.append(len(spans))
+                if len(sizes) == 1:
+                    raise exc
+                return {}
+
+            return mock.Mock(side_effect=push), sizes
+
+        for exc in (urllib.error.HTTPError(url, 503, 'unavailable', {}, None), urllib.error.URLError('refused')):
+            push, sizes = failing_once(exc)
+            rc, out, err, _ = self._run_sensor_main(['--push-url', url], push, {'REENG_MCP_TOKEN': 'env-sensor-token'})
+            self.assertEqual(rc, 0, exc)
+            self.assertEqual(json.loads(out)['spans_emitted'], 3)
+            self.assertEqual(sizes, [1, 2, 1])  # the failed span went out with the next batch
+            self.assertIn('1 spans waiting', err)
+            self.assertNotIn('env-sensor-token', out + err)
+
+        # While the gateway stays down, the oldest spans beyond MAX_UNSENT_SPANS are dropped
+        self.assertEqual(hypr_sns.MAX_UNSENT_SPANS, 5_000)
+        sizes: list[int] = []
+
+        def always_down(_url: str, spans: list[dict], **_kw: object) -> dict:
+            sizes.append(len(spans))
+            raise urllib.error.HTTPError(url, 503, 'unavailable', {}, None)
+
+        with mock.patch.object(hypr_sns, 'MAX_UNSENT_SPANS', 1):
+            rc, _, _, _ = self._run_sensor_main(['--push-url', url], mock.Mock(side_effect=always_down),
+                                                {'REENG_MCP_TOKEN': 'env-sensor-token'})
+        self.assertEqual(rc, 0)
+        self.assertEqual(sizes, [1, 2, 2])
 
     def test_hyprland_sensor_compression_privacy_and_gateway_push(self) -> None:
         t0 = 1796620000000
@@ -619,8 +775,12 @@ class Phase4SovereignTests(unittest.TestCase):
         self.assertEqual(alive_sp['domain'], 'meeting.tencent.com')
 
         # Push over HTTP to ReEngRealtimeServer: RO rejects 403; RW accepts 200 & indexes into DB + FTS
+        token = 'sensor-test-token'
         direct = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-        srv_ro = rt_api.ReEngRealtimeServer(('127.0.0.1', 0), db_path=self.db_path, allow_write=False)
+        direct.addheaders.append(('Authorization', f'Bearer {token}'))
+        srv_ro = rt_api.ReEngRealtimeServer(
+            ('127.0.0.1', 0), db_path=self.db_path, allow_write=False, auth_token=token
+        )
         ro_port = srv_ro.server_address[1]
         th_ro = threading.Thread(target=srv_ro.serve_forever, kwargs={'poll_interval': 0.05}, daemon=True)
         th_ro.start()
@@ -629,7 +789,7 @@ class Phase4SovereignTests(unittest.TestCase):
                 f'http://127.0.0.1:{ro_port}/v1/sensors/spans',
                 data=json.dumps({'device_id': 'omarchy', 'spans': spans}).encode('utf-8'),
                 method='POST',
-                headers={'Content-Type': 'application/json'},
+                headers={'Content-Type': 'application/json', 'Authorization': f'Bearer {token}'},
             )
             with self.assertRaises(urllib.error.HTTPError) as ctx_err:
                 direct.open(ro_req, timeout=5)
@@ -639,14 +799,19 @@ class Phase4SovereignTests(unittest.TestCase):
             srv_ro.shutdown()
             srv_ro.server_close()
 
-        srv = rt_api.ReEngRealtimeServer(('127.0.0.1', 0), db_path=self.db_path, allow_write=True)
+        srv = rt_api.ReEngRealtimeServer(('127.0.0.1', 0), db_path=self.db_path, allow_write=True, auth_token=token)
         port = srv.server_address[1]
         th = threading.Thread(target=srv.serve_forever, kwargs={'poll_interval': 0.05}, daemon=True)
         th.start()
         try:
+            with self.assertRaises(urllib.error.HTTPError) as ctx_err:
+                hypr_sns.push_spans_http(f'http://127.0.0.1:{port}/v1/sensors/spans', spans, token='wrong-token')
+            self.assertEqual(ctx_err.exception.code, 401)
+            ctx_err.exception.close()
             push_res = hypr_sns.push_spans_http(
                 f'http://127.0.0.1:{port}/v1/sensors/spans',
                 spans,
+                token=token,
                 device_id='omarchy',
             )
             self.assertTrue(push_res['ok'])

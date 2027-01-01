@@ -27,6 +27,7 @@ import sqlite3
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 from typing import Any
 
@@ -57,6 +58,7 @@ MAX_COALESCE_SPAN_MS = 900_000   # 15 min cap per span
 ALIVE_POLL_INTERVAL_S = 5.0
 MAX_OFFICE_TITLE_CHARS = 60
 MAX_UNSENT_SPANS = 5_000
+EXIT_PUSH_REJECTED = 3
 
 _LINUX_AUTH_APPS = frozenset({
     '1password', 'bitwarden', 'keepassxc', 'keepass', 'enpass', 'lastpass',
@@ -537,10 +539,42 @@ def parse_hyprland_event_line(line: str) -> tuple[str, str] | None:
     return ev.strip(), payload
 
 
+def load_push_token(token_file: str | None = None) -> str | None:
+    """Return the gateway Bearer token from `token_file`, else from REENG_MCP_TOKEN.
+
+    The file holds the token on its first line, or JSON with `mcp_token` / `token` / `bearer_token`, like the
+    gateway's own token file. Raises OSError or ValueError when the file cannot be read.
+    """
+    if token_file:
+        with open(token_file, encoding='utf-8-sig') as fh:
+            raw = fh.read().strip()
+        if raw.startswith('{'):
+            obj = json.loads(raw)
+            val = (obj.get('mcp_token') or obj.get('token') or obj.get('bearer_token')) if isinstance(obj, dict) else ''
+            return str(val or '').strip() or None
+        return (raw.splitlines() or [''])[0].strip() or None
+    return (os.environ.get('REENG_MCP_TOKEN') or '').strip() or None
+
+
+class PushRejected(Exception):
+    """The gateway answered 401 or 403: retrying with the same token cannot succeed."""
+
+    def __init__(self, status: int, unsent: int) -> None:
+        self.status = status
+        self.unsent = unsent
+        if status == 401:
+            fix = 'the gateway did not accept the token; set --token-file or REENG_MCP_TOKEN to the gateway token'
+        else:
+            fix = ('the gateway refuses writes; start it with --allow-write, or use a token that is allowed to '
+                   'write')
+        super().__init__(f'push rejected with HTTP {status}, {unsent} spans not sent: {fix}')
+
+
 def push_spans_http(
     endpoint_url: str,
     spans: list[dict[str, Any]],
     *,
+    token: str,
     device_id: str = DEFAULT_DEVICE_ID,
     device_label: str = DEFAULT_DEVICE_LABEL,
     timeout: float = 5.0,
@@ -554,7 +588,7 @@ def push_spans_http(
     }, ensure_ascii=False).encode('utf-8')
     req = urllib.request.Request(
         endpoint_url, data=body, method='POST',
-        headers={'Content-Type': 'application/json; charset=utf-8'},
+        headers={'Content-Type': 'application/json; charset=utf-8', 'Authorization': f'Bearer {token}'},
     )
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     with opener.open(req, timeout=timeout) as resp:
@@ -566,10 +600,16 @@ def run_live_hyprland_sensor(
     device_id: str = DEFAULT_DEVICE_ID,
     spool_jsonl: str | None = None,
     push_url: str | None = None,
+    push_token: str | None = None,
     poll_interval_s: float = ALIVE_POLL_INTERVAL_S,
     duration_s: float | None = None,
 ) -> dict[str, Any]:
-    """Listen to Hyprland IPC socket2 + periodic `hyprctl clients -j` and emit compressed spans."""
+    """Listen to Hyprland IPC socket2 + periodic `hyprctl clients -j` and emit compressed spans.
+
+    Raises PushRejected when the gateway answers 401 or 403.
+    """
+    if push_url and not push_token:
+        raise ValueError('push_url needs push_token')
     sock_path = find_hyprland_socket2()
     if not sock_path:
         raise RuntimeError('HYPRLAND_INSTANCE_SIGNATURE socket2 not found')
@@ -577,11 +617,12 @@ def run_live_hyprland_sensor(
     collector = HyprlandSpanCollector(device_id=device_id)
     emitted_total = 0
     unsent: list[dict[str, Any]] = []
+    rejected: int | None = None
     started = time.monotonic()
     last_poll = 0.0
 
     def emit_batch(batch: list[dict[str, Any]]) -> None:
-        nonlocal emitted_total
+        nonlocal emitted_total, rejected
         if not batch:
             return
         emitted_total += len(batch)
@@ -592,9 +633,14 @@ def run_live_hyprland_sensor(
                     f.write(json.dumps(sp, ensure_ascii=False) + '\n')
         if push_url:
             unsent.extend(batch)
+            if rejected is not None:
+                return
             try:
-                push_spans_http(push_url, unsent, device_id=device_id)
+                push_spans_http(push_url, unsent, token=push_token, device_id=device_id)
             except OSError as exc:  # the gateway is off or out of reach: send them along with the next batch
+                if isinstance(exc, urllib.error.HTTPError) and exc.code in (401, 403):
+                    rejected = exc.code  # stop listening: every later push would be refused the same way
+                    return
                 print(f'push failed, {len(unsent)} spans waiting: {exc}', file=sys.stderr)
                 del unsent[:-MAX_UNSENT_SPANS]
             else:
@@ -605,7 +651,7 @@ def run_live_hyprland_sensor(
     sock.setblocking(False)
     buf = b''
     try:
-        while True:
+        while rejected is None:
             now_mono = time.monotonic()
             if duration_s is not None and (now_mono - started) >= duration_s:
                 break
@@ -634,6 +680,8 @@ def run_live_hyprland_sensor(
         sock.close()
         emit_batch(collector.flush())
 
+    if rejected is not None:
+        raise PushRejected(rejected, len(unsent))
     return {'ok': True, 'device_id': device_id, 'spans_emitted': emitted_total}
 
 
@@ -641,15 +689,38 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog='hyprland_sensor.py', description='ReEng Omarchy Hyprland IPC window sensor')
     ap.add_argument('--device', default=DEFAULT_DEVICE_ID)
     ap.add_argument('--spool', default=None, help='Append compressed WindowSpan JSONL to this path')
-    ap.add_argument('--push-url', default=None, help='Optional ReEng Realtime API URL (e.g. http://win:8765/v1/sensors/spans)')
+    ap.add_argument(
+        '--push-url', default=None,
+        help='Optional ReEng Realtime API URL (e.g. http://win:8765/v1/sensors/spans). Needs a token from '
+             '--token-file or REENG_MCP_TOKEN, and the gateway started with --allow-write. The token travels in '
+             'clear text over http://, so push only over an encrypted network such as Tailscale or WireGuard.',
+    )
+    ap.add_argument(
+        '--token-file', default=None,
+        help='File holding the gateway Bearer token (first line, or JSON with mcp_token/token/bearer_token). '
+             'Default: the REENG_MCP_TOKEN environment variable',
+    )
     ap.add_argument('--duration', type=float, default=None, help='Optional run duration in seconds')
     args = ap.parse_args(argv)
-    res = run_live_hyprland_sensor(
-        device_id=args.device,
-        spool_jsonl=args.spool,
-        push_url=args.push_url,
-        duration_s=args.duration,
-    )
+    token = None
+    if args.push_url:
+        try:
+            token = load_push_token(args.token_file)
+        except (OSError, ValueError) as exc:
+            ap.error(f'cannot read --token-file {args.token_file}: {exc}')
+        if not token:
+            ap.error('--push-url needs the gateway Bearer token: set REENG_MCP_TOKEN or pass --token-file <file>')
+    try:
+        res = run_live_hyprland_sensor(
+            device_id=args.device,
+            spool_jsonl=args.spool,
+            push_url=args.push_url,
+            push_token=token,
+            duration_s=args.duration,
+        )
+    except PushRejected as exc:
+        print(exc, file=sys.stderr)
+        return EXIT_PUSH_REJECTED
     print(json.dumps(res, ensure_ascii=False))
     return 0
 

@@ -140,12 +140,36 @@ def decode_audio_to_16k_mono(data: bytes) -> np.ndarray:
     return np.ascontiguousarray(np.concatenate(chunks), dtype=np.float32)
 
 
-if os.environ.get("ASR_DISABLE_SILERO_GATE") == "1":
-    _vad_gate = None
-else:
-    from silero_gate import Gate
+def _load_vad_gate() -> Any:
+    """The optional Silero silence gate: on when a `silero_gate` module is importable, unless disabled."""
+    if os.environ.get("ASR_DISABLE_SILERO_GATE") == "1":
+        print("[asr-sensevoice] Silero gate off (ASR_DISABLE_SILERO_GATE=1)", flush=True)
+        return None
+    why = None
+    try:
+        from silero_gate import Gate
+    except ImportError as exc:
+        if isinstance(exc, ModuleNotFoundError) and exc.name == "silero_gate":
+            why = "no silero_gate module on the Python path"
+        else:
+            why = f"silero_gate is there but cannot be imported ({exc})"
+    else:
+        try:
+            gate = Gate()
+        except Exception as exc:  # noqa: BLE001  # any failure of the optional gate leaves ASR running without it
+            why = f"silero_gate.Gate() failed to initialize ({type(exc).__name__}: {exc})"
+    if why is not None:
+        print(
+            f"[asr-sensevoice] Silero gate off: {why}; transcribing every request. "
+            "To turn it on see the Silero silence gate section of docs/install.md",
+            flush=True,
+        )
+        return None
+    print("[asr-sensevoice] Silero gate on", flush=True)
+    return gate
 
-    _vad_gate = Gate()
+
+_vad_gate = _load_vad_gate()
 
 
 def transcribe_samples_detailed(

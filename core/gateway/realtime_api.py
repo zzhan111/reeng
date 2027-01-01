@@ -11,6 +11,7 @@ import contextlib
 import hashlib
 import html
 import http.server
+import ipaddress
 import json
 import os
 import secrets
@@ -135,6 +136,24 @@ _MAX_RATE_CLIENTS = 256
 _CORS_ALLOW_METHODS = 'GET, POST, DELETE, OPTIONS'
 _CORS_ALLOW_HEADERS = 'Content-Type, Authorization, X-API-Key, Accept, Mcp-Session-Id, MCP-Protocol-Version'
 _CORS_EXPOSE_HEADERS = 'Mcp-Session-Id, MCP-Protocol-Version'
+TRUSTED_PROXY_HEADERS = ('none', 'cf-connecting-ip', 'x-forwarded-for-rightmost')
+
+
+def normalize_trusted_proxy_header(value: Any) -> str:
+    """Validate the `trusted_proxy_header` setting; a wrong value must stop the gateway, not fall back silently."""
+    norm = value.strip().lower() if isinstance(value, str) else None
+    if norm not in TRUSTED_PROXY_HEADERS:
+        raise ValueError(f'trusted_proxy_header must be one of {", ".join(TRUSTED_PROXY_HEADERS)}; got {value!r}')
+    return norm
+
+
+def _is_loopback(addr: str) -> bool:
+    try:
+        ip = ipaddress.ip_address(addr)
+    except ValueError:
+        return False
+    mapped = getattr(ip, 'ipv4_mapped', None)
+    return ip.is_loopback or bool(mapped and mapped.is_loopback)
 
 
 class ReEngRealtimeServer(http.server.ThreadingHTTPServer):
@@ -160,7 +179,9 @@ class ReEngRealtimeServer(http.server.ThreadingHTTPServer):
         write_rate_limit_rpm: int = 10,
         allowed_origins: set[str] | frozenset[str] | list[str] | None = None,
         oauth_config: dict[str, Any] | None = None,
+        trusted_proxy_header: str = 'none',
     ) -> None:
+        self.trusted_proxy_header = normalize_trusted_proxy_header(trusted_proxy_header)
         prof = str(mcp_profile or 'local').strip().lower()
         if prof == 'cloud' and allow_write:
             raise ValueError('cloud mcp_profile forbids allow_write=True')
@@ -340,22 +361,26 @@ class _RealtimeHandler(http.server.BaseHTTPRequestHandler):
             self.send_header('Access-Control-Expose-Headers', _CORS_EXPOSE_HEADERS)
 
     def _client_ip(self) -> str:
-        peer = str(self.client_address[0] if self.client_address else 'unknown')
-        if peer in ('127.0.0.1', '::1'):
-            cf_ip = (self.headers.get('CF-Connecting-IP') or '').strip()
-            if cf_ip:
-                return cf_ip[:64]
-            xff = (self.headers.get('X-Forwarded-For') or '').strip()
-            if xff:
-                return xff.split(',')[0].strip()[:64]
-        return peer[:64]
+        """Rate-limit and audit key: the TCP peer, or the header the configured proxy on loopback overwrites."""
+        srv: ReEngRealtimeServer = self.server  # type: ignore[assignment]
+        peer = str(self.client_address[0] if self.client_address else 'unknown')[:64]
+        mode = srv.trusted_proxy_header
+        if mode == 'none' or not _is_loopback(peer):
+            return peer
+        if mode == 'cf-connecting-ip':
+            claimed = self.headers.get('CF-Connecting-IP') or ''
+        else:
+            # Tailscale serve/Funnel overwrites X-Forwarded-For; the rightmost entry is the one a proxy appended
+            claimed = ','.join(self.headers.get_all('X-Forwarded-For') or []).split(',')[-1]
+        try:
+            return str(ipaddress.ip_address(claimed.strip()))
+        except ValueError:
+            return peer
 
     def _check_auth(self) -> bool:
         srv: ReEngRealtimeServer = self.server  # type: ignore[assignment]
+        # Fail closed: a server built without tokens (and without OAuth) rejects every request
         expected_map = srv.auth_tokens
-        if not expected_map:
-            self._auth_client_label = None
-            return True
         provided = ''
         auth_hdr = (self.headers.get('Authorization') or '').strip()
         if auth_hdr:
@@ -449,7 +474,10 @@ class _RealtimeHandler(http.server.BaseHTTPRequestHandler):
         else:
             params = self._read_form()
             redirect, err = shim.authorize_submit(params)
-            if redirect:
+            if redirect and not oauth_shim.header_safe(redirect):
+                # http.server writes header values verbatim, so CR/LF here would start a new header
+                self._send_html(400, _oauth_error_page('redirect_uri not allowed'))
+            elif redirect:
                 self.close_connection = True
                 self.send_response(302)
                 self.send_header('Location', redirect)
@@ -1386,6 +1414,7 @@ def serve_realtime(
     write_rate_limit_rpm: int = 10,
     allowed_origins: set[str] | frozenset[str] | list[str] | None = None,
     oauth_config: dict[str, Any] | None = None,
+    trusted_proxy_header: str = 'none',
 ) -> None:
     """Blocking entrypoint for running ReEngRealtimeServer."""
     if not os.path.exists(db_path):
@@ -1406,6 +1435,7 @@ def serve_realtime(
         write_rate_limit_rpm=write_rate_limit_rpm,
         allowed_origins=allowed_origins,
         oauth_config=oauth_config,
+        trusted_proxy_header=trusted_proxy_header,
     )
     try:
         srv.serve_forever(poll_interval=0.25)

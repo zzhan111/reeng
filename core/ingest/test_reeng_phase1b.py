@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import importlib.util
+import io
 import json
 import os
 import shutil
@@ -28,9 +30,18 @@ import reeng_query as rq
 import screen_source as ssrc
 
 
-def _load_win_asr_server():
-    """Load adapters/win_asr/server.py with stubbed optional runtime packages for off-WIN unit tests."""
-    stubs: dict[str, types.ModuleType] = {}
+def _load_win_asr_server(silero_gate: types.ModuleType | None | str = 'disabled'):
+    """Load adapters/win_asr/server.py with stubbed optional runtime packages for off-WIN unit tests.
+
+    silero_gate: 'disabled' sets ASR_DISABLE_SILERO_GATE=1; None makes `import silero_gate` fail as if it were
+    not installed; a module stands in for it.
+    """
+    stubs: dict[str, types.ModuleType | None] = {}
+    env = {k: v for k, v in os.environ.items() if k != 'ASR_DISABLE_SILERO_GATE'}
+    if silero_gate == 'disabled':
+        env['ASR_DISABLE_SILERO_GATE'] = '1'
+    else:
+        stubs['silero_gate'] = silero_gate
 
     class _DummyResp:
         def __init__(self, body, status_code=200):
@@ -81,7 +92,7 @@ def _load_win_asr_server():
     server_path = os.path.join(_ROOT_REPO, 'adapters', 'win_asr', 'server.py')
     spec = importlib.util.spec_from_file_location(mod_name, server_path)
     mod = importlib.util.module_from_spec(spec)
-    with mock.patch.dict(sys.modules, stubs), mock.patch.dict(os.environ, {'ASR_DISABLE_SILERO_GATE': '1'}):
+    with mock.patch.dict(sys.modules, stubs), mock.patch.dict(os.environ, env, clear=True):
         assert spec and spec.loader
         spec.loader.exec_module(mod)
     return mod
@@ -217,6 +228,34 @@ class Phase1BServerAndIngestTests(unittest.TestCase):
             self.assertEqual(r_verb.body['emotion'], 'HAPPY')
             self.assertEqual(r_verb.body['audio_events'], ['BGM'])
             self.assertEqual(len(r_verb.body['segments']), 2)
+
+    def test_win_asr_starts_without_silero_gate_and_says_why(self) -> None:
+        # A fresh install has no silero_gate module: the server must still load and transcribe, gate off
+        no_gate_class = types.ModuleType('silero_gate')  # importable, but not the expected interface
+        failing_init = types.ModuleType('silero_gate')  # importable, but Gate() raises (e.g. its model is missing)
+
+        class _FailingGate:
+            def __init__(self):
+                raise FileNotFoundError('silero_vad.onnx not found')
+
+        failing_init.Gate = _FailingGate
+        cases = (
+            (None, 'no silero_gate module'),
+            (no_gate_class, 'cannot be imported'),
+            (failing_init, 'failed to initialize (FileNotFoundError: silero_vad.onnx not found)'),
+        )
+        for gate, why in cases:
+            with self.subTest(why=why):
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    srv = _load_win_asr_server(silero_gate=gate)
+                self.assertIsNone(srv._vad_gate)
+                self.assertIn('Silero gate off', out.getvalue())
+                self.assertIn(why, out.getvalue())
+                self.assertEqual(srv.gate_status(), {'profile': 'disabled', 'worker_ready': False})
+                rec = _FakeRecognizer([_FakeResult('你好')])
+                res = srv.transcribe_samples_detailed(np.ones(srv.TARGET_SR, dtype=np.float32), recognizer=rec)
+                self.assertEqual((res['text'], res['gate_status']), ('你好', 'disabled'))
 
     def test_win_asr_cpu_env_guards_before_silero_gate(self) -> None:
         observed: dict[str, str | None] = {}
@@ -430,6 +469,11 @@ class Phase1BOcrTests(unittest.TestCase):
             scores=np.array([0.96, 0.88]),
         )
         self.assertEqual(rocr.parse_rapidocr_output(v3_obj, min_score=0.55), ['微信群聊', '讨论需求'])
+        # Boxes keep their coordinates (rounded, as left/top/right/bottom) for placing text on controls
+        self.assertEqual(rocr.parse_rapidocr_boxes(v3_obj, min_score=0.9), [((10, 10, 100, 30), '微信群聊', 0.96)])
+        self.assertEqual(rocr.parse_rapidocr_boxes([([[5.6, 9], [40, 9], [40.4, 20.5], [5.6, 20.5]], '通讯录', 0.9),
+                                                    (None, '无框', 0.9)]),
+                         [((6, 9, 40, 20), '通讯录', 0.9)])
 
         def fake_ocr(path: str):
             if path == img_chat:
@@ -1599,7 +1643,7 @@ class Phase1BDiarizeTests(unittest.TestCase):
         v_close = rdi._l2_norm(np.array([0.57, 0.8216, 0.0, 0.0], dtype=np.float32))  # cos(v_a, v_close) = 0.57
         v_b = rdi._l2_norm(
             np.array([0.65, 0.7599, 0.0, 0.0], dtype=np.float32)
-        )  # cos(v_a, v_b) = 0.65 (similar male voice, e.g. 老大)
+        )  # cos(v_a, v_b) = 0.65 (similar male voice, e.g. 说话人 B)
 
         self.con.execute(
             "INSERT OR REPLACE INTO speaker_registry VALUES ('spk:mobile:iphone:15', '樑山伯', 'claimed', 0, "
@@ -1638,14 +1682,14 @@ class Phase1BDiarizeTests(unittest.TestCase):
         row = self.con.execute("SELECT speaker_ref FROM l0_utterances WHERE utterance_id='sp:901'").fetchone()
         self.assertEqual(row['speaker_ref'], 'spk:unknown')
 
-        # 2. Once 老大 (v_b) is enrolled, v_b utterance separates cleanly from 樑山伯 (v_a) by margin >= 0.10
+        # 2. Once 说话人 B (v_b) is enrolled, v_b utterance separates cleanly from 樑山伯 (v_a) by margin >= 0.10
         self.con.execute(
-            "INSERT OR REPLACE INTO speaker_registry VALUES ('spk:person:laoda', '老大', 'claimed', 0, 'confirmed', ?)",
+            "INSERT OR REPLACE INTO speaker_registry VALUES ('spk:person:b', '说话人 B', 'claimed', 0, 'confirmed', ?)",
             (now,),
         )
         self.con.execute(
             'INSERT OR REPLACE INTO speaker_voiceprints VALUES (?,?,?,?,?,?,?,?)',
-            ('spk:person:laoda', 'win', 45, 4, 53, ri.sqlite3.Binary(v_b.tobytes()), rdi.MODEL_ID, now),
+            ('spk:person:b', 'win', 45, 4, 53, ri.sqlite3.Binary(v_b.tobytes()), rdi.MODEL_ID, now),
         )
         self.con.commit()
         r_sep = rdi.diarize_source_utterances(
@@ -1653,7 +1697,7 @@ class Phase1BDiarizeTests(unittest.TestCase):
         )
         self.assertEqual(r_sep['assigned'], 1)
         row2 = self.con.execute("SELECT speaker_ref FROM l0_utterances WHERE utterance_id='sp:901'").fetchone()
-        self.assertEqual(row2['speaker_ref'], 'spk:person:laoda')
+        self.assertEqual(row2['speaker_ref'], 'spk:person:b')
 
         # 3. Mobile confirmed centroid freeze: >= 20 samples confirmed centroid never drifts even on high-score match
         vp_before = self.con.execute(

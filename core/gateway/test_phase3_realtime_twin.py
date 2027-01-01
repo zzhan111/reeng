@@ -80,6 +80,9 @@ class _StubLLM:
 
 
 _DIRECT_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+# The gateway rejects requests without a token, also on 127.0.0.1
+_TEST_TOKEN = 'phase3-test-token'
+_DIRECT_OPENER.addheaders.append(('Authorization', f'Bearer {_TEST_TOKEN}'))
 
 
 def _http_json(method: str, url: str, payload: dict | None = None) -> tuple[int, dict]:
@@ -131,6 +134,7 @@ def _ws_connect(port: int) -> tuple[socket.socket, dict]:
     hs = (
         f'GET /v1/ws HTTP/1.1\r\n'
         f'Host: 127.0.0.1:{port}\r\n'
+        f'Authorization: Bearer {_TEST_TOKEN}\r\n'
         f'Upgrade: websocket\r\n'
         f'Connection: Upgrade\r\n'
         f'Sec-WebSocket-Key: {ws_key}\r\n'
@@ -395,7 +399,7 @@ class Phase3RealtimeTwinTests(unittest.TestCase):
         self.assertEqual(cfg_manifest['barge_in_protocol']['target_latency_ms'], 5.0)
 
     def test_realtime_server_http_sse_websocket_and_fail_closed(self) -> None:
-        srv = ReEngRealtimeServer(('127.0.0.1', 0), db_path=self.db_path, allow_write=True)
+        srv = ReEngRealtimeServer(('127.0.0.1', 0), db_path=self.db_path, allow_write=True, auth_token=_TEST_TOKEN)
         port = srv.server_address[1]
         base = f'http://127.0.0.1:{port}'
         th = threading.Thread(target=srv.serve_forever, kwargs={'poll_interval': 0.05}, daemon=True)
@@ -454,6 +458,7 @@ class Phase3RealtimeTwinTests(unittest.TestCase):
                 hs = (
                     f'GET /v1/ws HTTP/1.1\r\n'
                     f'Host: 127.0.0.1:{port}\r\n'
+                    f'Authorization: Bearer {_TEST_TOKEN}\r\n'
                     f'Upgrade: websocket\r\n'
                     f'Connection: Upgrade\r\n'
                     f'Sec-WebSocket-Key: {ws_key}\r\n'
@@ -623,7 +628,7 @@ class Phase3RealtimeTwinTests(unittest.TestCase):
         con.close()
 
     def test_p1_2_ws_fragmented_frames_unmasked_and_invalid_utf8(self) -> None:
-        srv = ReEngRealtimeServer(('127.0.0.1', 0), db_path=self.db_path, allow_write=False)
+        srv = ReEngRealtimeServer(('127.0.0.1', 0), db_path=self.db_path, allow_write=False, auth_token=_TEST_TOKEN)
         port = srv.server_address[1]
         th = threading.Thread(target=srv.serve_forever, kwargs={'poll_interval': 0.05}, daemon=True)
         th.start()
@@ -707,7 +712,7 @@ class Phase3RealtimeTwinTests(unittest.TestCase):
         self.assertNotEqual(sess.snapshot()['state'], 'speaking')
 
         # WS disconnect mid-turn should not leave session stuck or raise uncaught thread errors
-        srv = ReEngRealtimeServer(('127.0.0.1', 0), db_path=self.db_path, allow_write=False)
+        srv = ReEngRealtimeServer(('127.0.0.1', 0), db_path=self.db_path, allow_write=False, auth_token=_TEST_TOKEN)
         port = srv.server_address[1]
         th = threading.Thread(target=srv.serve_forever, kwargs={'poll_interval': 0.05}, daemon=True)
         th.start()
@@ -734,17 +739,16 @@ class Phase3RealtimeTwinTests(unittest.TestCase):
             srv.server_close()
 
     def test_p1_4_http_keepalive_desync_negative_cl_and_timeout(self) -> None:
-        srv = ReEngRealtimeServer(('127.0.0.1', 0), db_path=self.db_path, allow_write=False)
+        srv = ReEngRealtimeServer(('127.0.0.1', 0), db_path=self.db_path, allow_write=False, auth_token=_TEST_TOKEN)
         port = srv.server_address[1]
         th = threading.Thread(target=srv.serve_forever, kwargs={'poll_interval': 0.05}, daemon=True)
         th.start()
         try:
+            head = f'POST /v1/turn HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nAuthorization: Bearer {_TEST_TOKEN}\r\n'
             for req_bytes in (
-                f'POST /v1/turn HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nContent-Length: -5\r\n\r\n'.encode('ascii'),
-                f'POST /v1/turn HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nContent-Length: 3000000\r\n\r\nxxxx'.encode(
-                    'ascii'
-                ),
-                f'POST /v1/turn HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nContent-Length: 4\r\n\r\n{{bad'.encode('ascii'),
+                f'{head}Content-Length: -5\r\n\r\n'.encode('ascii'),
+                f'{head}Content-Length: 3000000\r\n\r\nxxxx'.encode('ascii'),
+                f'{head}Content-Length: 4\r\n\r\n{{bad'.encode('ascii'),
             ):
                 with socket.create_connection(('127.0.0.1', port), timeout=5) as s:
                     s.sendall(req_bytes)
@@ -863,7 +867,7 @@ class Phase3RealtimeTwinTests(unittest.TestCase):
         finally:
             ro.close()
 
-        srv = ReEngRealtimeServer(('127.0.0.1', 0), db_path=self.db_path, allow_write=False)
+        srv = ReEngRealtimeServer(('127.0.0.1', 0), db_path=self.db_path, allow_write=False, auth_token=_TEST_TOKEN)
         port = srv.server_address[1]
         base = f'http://127.0.0.1:{port}'
         th = threading.Thread(target=srv.serve_forever, kwargs={'poll_interval': 0.05}, daemon=True)
@@ -880,7 +884,7 @@ class Phase3RealtimeTwinTests(unittest.TestCase):
             srv.server_close()
 
     def test_p2_3_sse_max_events_zero_audit_clamp_async_wb_and_cli_ro_twin(self) -> None:
-        srv = ReEngRealtimeServer(('127.0.0.1', 0), db_path=self.db_path, allow_write=False)
+        srv = ReEngRealtimeServer(('127.0.0.1', 0), db_path=self.db_path, allow_write=False, auth_token=_TEST_TOKEN)
         port = srv.server_address[1]
         base = f'http://127.0.0.1:{port}'
         th = threading.Thread(target=srv.serve_forever, kwargs={'poll_interval': 0.05}, daemon=True)

@@ -1,0 +1,11 @@
+# Windows-only packages for adapters/win_hand/hand.py, pinned to what was measured on WIN (2026-12-29).
+# Install: pip install --no-cache-dir -r adapters/win_hand/requirements.txt
+uiautomation==2.0.29
+comtypes==1.5.1
+# OCR goes through core/ingest/reeng_ocr.py. rapidocr 3.x with PP-OCRv5 mobile is the version reEng already runs;
+# it reads DingTalk's 工作台 nav label exactly, while rapidocr_onnxruntime 1.4.4 adds a character for the icon.
+# The models are not downloaded: copy them into REENG_OCR_MODEL_DIR first (README "Install").
+rapidocr==3.10.1
+onnxruntime==1.32.0
+numpy==2.5.5
+opencv-python-headless==5.1.0.95

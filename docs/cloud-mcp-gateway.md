@@ -96,7 +96,7 @@ curl -s -X POST http://127.0.0.1:8766/mcp \
    cloudflared tunnel create reeng-mcp
    cloudflared tunnel route dns reeng-mcp mcp.<your-domain>
    ```
-2. 按 [cloudflared-mcp.example.yml](../config/cloudflared-mcp.example.yml) 创建 `<REENG_DATA>\cloudflared-mcp.yml`（仅放行 `/mcp` 与 `/health`）。
+2. 按 [cloudflared-mcp.example.yml](../config/cloudflared-mcp.example.yml) 创建 `<REENG_DATA>\cloudflared-mcp.yml`（只放行 `/mcp`、`/health` 和 claude.ai 连接器要用的 OAuth 端点 `/register`、`/authorize`、`/token`、`/.well-known/oauth-*`；没开 `oauth` 时网关自己对这些 OAuth 路径返回 404），并在 `mcp_gateway.json` 里加 `"trusted_proxy_header": "cf-connecting-ip"`（见下文「来源 IP 与限流」）。
 3. 启动隧道（或注册为 Windows 服务 `cloudflared service install`）：
    ```powershell
    cloudflared tunnel --config <REENG_DATA>\cloudflared-mcp.yml run
@@ -108,6 +108,25 @@ curl -s -X POST http://127.0.0.1:8766/mcp \
 tailscale funnel --bg 8766
 ```
 访问地址为 `https://<win-node>.<your-tailnet>.ts.net/mcp`。Funnel 是**公网**地址，任何人都能连上，只靠 token 保护；只给自己的设备用时改用 `tailscale serve --bg 8766`，地址相同，但只有你 tailnet 里的设备能访问（见下文「安全建议」）。
+
+在 `mcp_gateway.json` 里加 `"trusted_proxy_header": "x-forwarded-for-rightmost"`（见下文）。
+
+### 来源 IP 与限流
+
+隧道和反向代理把公网请求转发到 `127.0.0.1`，网关看到的 TCP 对端永远是本机。`mcp_gateway.json` 的 `trusted_proxy_header` 告诉网关该信哪个请求头里的真实来源 IP，这个 IP 用于授权端点每分钟 20 次的限流、`/mcp` 的 `rate_limit_rpm` 和 `write_rate_limit_rpm`，以及审计日志的 `client_ip`：
+
+| 值 | 用在哪里 | 网关怎么取来源 IP |
+| --- | --- | --- |
+| `none`（默认） | 其他反向代理、路由器端口转发，或者拿不准时 | 只用 TCP 对端地址，任何请求头都不信 |
+| `cf-connecting-ip` | Cloudflare Tunnel（方案 A） | 对端是本机时取 `CF-Connecting-IP`；Cloudflare 会用真实来源覆盖这个头，并拒绝客户端自带它的请求 |
+| `x-forwarded-for-rightmost` | Tailscale Funnel / serve（方案 B） | 对端是本机时取 `X-Forwarded-For` 的最后一项；Tailscale 会用真实来源覆盖这个头 |
+
+- 头不存在、为空或不是合法 IP 时退回对端地址。对端不是本机回环地址时永远用对端地址，不信请求头。
+- 只按你实际用的那种暴露方式设置。设错了（例如在 Funnel 后面设 `cf-connecting-ip`），客户端就能自己填这个头，每次换一个值来绕过限流。
+- 写了三种以外的值（例如 `x-forwarded-for`、`true`），网关拒绝启动：`logs/mcp_gateway.log` 最后一行是 `{"ok": false, "event": "error", ...}`，错误里含 `trusted_proxy_header`，退出码 1。启动成功时 `starting` 事件里会写出生效的取值。
+- `reeng_ingest.py mcp-serve`、`realtime-serve` 和 `reeng_mcp.py --transport http` 没有这个选项，固定按 `none` 处理。
+
+**升级提示**：旧版本会无条件相信本机转发来的 `CF-Connecting-IP` 和 `X-Forwarded-For`（客户端可以伪造它们来绕过限流）。升级后不加这个键时按 `none` 运行，仍然安全，但隧道进来的所有请求共用一个限流桶（授权端点每分钟合计 20 次、`/mcp` 合计 `rate_limit_rpm` 次），审计里的来源 IP 都显示为 `127.0.0.1`。按上表给你的暴露方式加上对应的值并重启网关。
 
 ---
 
@@ -158,7 +177,8 @@ claude.ai 的 Custom Connector 只支持 OAuth 或无鉴权，没有静态 Beare
 然后在 claude.ai → Settings → Connectors 添加连接器，URL 填 `https://<win>.<tailnet>.ts.net/mcp`（不要填鉴权信息），点 Connect，在弹出的授权页输入该 token。
 
 - 所有 client_id / 授权码 / access（1 小时）/ refresh（90 天）都是 HMAC 签名串，不落盘，网关重启不会掉线；**轮换该标签的 token 会一次性作废全部 OAuth 令牌**。
-- 重定向地址只允许 `redirect_prefixes` 白名单内的前缀；授权相关端点按来源 IP 每分钟最多 20 次。
+- Cloudflare Tunnel 模板已经放行这些 OAuth 端点（`/register`、`/authorize`、`/token`、`/.well-known/oauth-*`），照模板配置即可。
+- 回调地址只接受 `https://`，且必须和 `redirect_prefixes` 里某个前缀的主机名、端口相同、路径落在 `/` 边界上（前缀 `https://claude.ai/api` 不放行 `https://claude.ai/apix` 或 `https://claude.ai.evil.example/`）；含换行等控制字符、非 ASCII 字符、反斜杠或 `#` 的地址一律拒绝，主机段（`//` 之后、路径之前）含 `@` 时也拒绝。升级前注册的客户端在授权时会重新检查。授权相关端点按来源 IP 每分钟最多 20 次（来源 IP 怎么认见「来源 IP 与限流」）。
 - OAuth 令牌的审计标签为该 `label`，权限与 `cloud` 画像、限流完全相同。
 
 ---
@@ -172,7 +192,8 @@ claude.ai 的 Custom Connector 只支持 OAuth 或无鉴权，没有静态 Beare
 - **token 泄露就等于数据泄露。** 拿到 token 的人能读到会议摘要、承诺、人员目录、屏幕 OCR 文本和局部原文。`cloud` 画像只读、做了脱敏，但脱敏只去掉逐字原话、密钥和路径，不让内容变成公开信息。token 可能从客户端配置、截图、日志、聊天记录或第三方平台泄露。
 - **网关不认人，只认 token。** 没有来源 IP 限制、没有二次验证、没有设备绑定；限流（默认每分钟 60 次）只能拖慢批量读取，挡不住。
 - **OAuth 授权页的口令就是 token。** 开了 `oauth` 时，授权页在公网上，任何人都能打开并尝试口令（每个 IP 每分钟最多 20 次）；64 位十六进制的随机 token 猜不中，但短的、手编的 token 会被猜中。
-- **隧道会绕过“只听本机”的保护。** `cloudflared` 和 Funnel 把公网请求转发到 `127.0.0.1`，在网关看来就是本机请求。`reeng_mcp.py --transport http` 和 `reeng_ingest.py realtime-serve` 在 `127.0.0.1` 上不要求 token，接到隧道后面就是**无鉴权的公网接口**。对外只用强制要 token 的 `mcp_gateway.py`（计划任务用的就是它）或 `reeng_ingest.py mcp-serve`。
+- **隧道会绕过“只听本机”的保护。** `cloudflared` 和 Funnel 把公网请求转发到 `127.0.0.1`，在网关看来就是本机请求。所以所有 HTTP 网关（`mcp_gateway.py`、`reeng_ingest.py mcp-serve` / `realtime-serve`、`reeng_mcp.py --transport http`）在 `127.0.0.1` 上也要求 token，没配 token 就拒绝启动。对外只用只开放 `/mcp` 的 `mcp_gateway.py`（计划任务用的就是它）、`reeng_ingest.py mcp-serve` 或 `reeng_mcp.py --transport http`；`realtime-serve` 还开放 `/v1/*`，不要接到隧道后面。
+- **实时接口的客户端也要带 token。** `realtime-serve` 的 `/v1/*`（包括 `/v1/ws`、`/v1/events`、`/v1/sensors/spans`）和 `/mcp` 一样，每个请求都要带 `Authorization: Bearer <token>` 或 `X-API-Key: <token>`，只有 `/health` 和 `OPTIONS` 预检不要。仓库外接 `/v1/ws` 的 LiveKit、Pipecat 等实时前端和 Hyprland 窗口传感器都要配上 token。
 - **只用 HTTPS。** 不要把 `8766` 端口直接转发到公网：HTTP 明文会把 token 暴露给路径上的每一跳。Cloudflare Tunnel 和 Tailscale 都自带 TLS。
 
 ### 建议的开放范围（从安全到方便）
@@ -180,10 +201,10 @@ claude.ai 的 Custom Connector 只支持 OAuth 或无鉴权，没有静态 Beare
 1. **只在本机用。** 本机的 Agent（Amp、Claude Desktop 等）用 stdio 方式启动 `python core/gateway/reeng_mcp.py`，不开任何端口。
 2. **只在私有网络开放。** 自己的其他设备要用时，让网关继续只听 `127.0.0.1`，用 `tailscale serve --bg 8766` 在 tailnet 内提供 HTTPS（只有登录了你 tailnet 的设备能连），或用 WireGuard 等 VPN。
 3. **确实要给云端 Agent 用时才上公网**（Grok、claude.ai 只能从公网连）：
-   - 用 Cloudflare Tunnel，模板 [cloudflared-mcp.example.yml](../config/cloudflared-mcp.example.yml) 只放行 `/mcp` 和 `/health`；能加 Cloudflare Access（例如 service token）时再加一层。
+   - 用 Cloudflare Tunnel，模板 [cloudflared-mcp.example.yml](../config/cloudflared-mcp.example.yml) 只放行 `/mcp`、`/health` 和 OAuth 端点，其他路径（包括 `/v1/*`）由 cloudflared 返回 404；能加 Cloudflare Access（例如 service token）时再加一层。
    - 每个客户端一个带标签的 token（`mcp_tokens`），出事时只撤销那一个。
    - 不需要时不要开 `cloud_speaker_write`。
-   - 定期看 `<REENG_DATA>/logs/mcp_audit.jsonl`：它记录每次调用的时间、来源 IP、token 标签和工具名（不记录查询内容），出现陌生 IP 或不认识的调用就立刻轮换。
+   - 定期看 `<REENG_DATA>/logs/mcp_audit.jsonl`：它记录每次调用的时间、来源 IP、token 标签和工具名（不记录查询内容），出现陌生 IP 或不认识的调用就立刻轮换。在隧道后面要先设好 `trusted_proxy_header`，否则来源 IP 都是 `127.0.0.1`。
 
 ### 生成 token
 

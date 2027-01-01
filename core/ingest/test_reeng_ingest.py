@@ -493,6 +493,20 @@ class ReEngIngestAndQueryTests(unittest.TestCase):
                     ('med_' + bid, bid, os.path.join(self.tmpdir, 'gone_' + bid), sha, pcm, t, t))
         con.commit()
 
+    def test_a_typed_date_without_a_year_is_never_in_the_future(self) -> None:
+        tz = dt.timezone(dt.timedelta(hours=8))
+
+        def at(*args: int) -> int:
+            return int(dt.datetime(*args, tzinfo=tz).timestamp() * 1000)
+
+        new_year = at(2027, 1, 1, 12, 0)
+        self.assertEqual(ri.parse_hint('12-03 09:00', new_year), at(2026, 12, 3, 9, 0))
+        self.assertEqual(ri.parse_hint('01-01 11:59', new_year), at(2027, 1, 1, 11, 59))
+        self.assertEqual(ri.parse_hint('01-01 12:01', new_year), at(2026, 1, 1, 12, 1))
+        self.assertEqual(ri.parse_hint('2027-12-03 09:00', new_year), at(2027, 12, 3, 9, 0))
+        self.assertEqual(ri.parse_hint('12-03 09:00', at(2026, 12, 30, 12, 0)), at(2026, 12, 3, 9, 0))
+        self.assertIsNone(ri.parse_hint('02-29 09:00', at(2028, 2, 28, 12, 0)))
+
     def test_a_recording_of_an_older_day_gets_scenes_there(self) -> None:
         if not shutil.which('ffmpeg') or not shutil.which('ffprobe'):
             self.skipTest('ffmpeg/ffprobe not installed')
@@ -704,13 +718,37 @@ class ReEngIngestAndQueryTests(unittest.TestCase):
         # Serving /health and empty answers off a missing database would hide a wrong REENG_DATA
         data = os.path.join(self.tmpdir, 'no-db')
         os.makedirs(data)
-        env = {**os.environ, 'REENG_DATA': data}
+        env = {**os.environ, 'REENG_DATA': data, 'REENG_MCP_TOKEN': 'ingest-test-token'}
         script = os.path.join(_HERE, 'reeng_ingest.py')
-        for args in (['mcp-serve', '--insecure-no-auth', '--port', '0'], ['realtime-serve', '--port', '0']):
+        for args in (['mcp-serve', '--port', '0'], ['realtime-serve', '--port', '0']):
             r = subprocess.run([sys.executable, script, *args], env=env, capture_output=True, text=True, timeout=60)
             self.assertNotEqual(r.returncode, 0, args)
             self.assertIn('ReEng database not found', r.stderr, args)
         self.assertFalse(os.path.exists(os.path.join(data, 'reeng.db')))
+
+    def test_gateways_refuse_to_start_without_a_token(self) -> None:
+        # 127.0.0.1 is no exception: a tunnel or proxy in front of the port makes loopback requests come from anywhere
+        data = os.path.join(self.tmpdir, 'no-token')
+        os.makedirs(data)
+        env = {k: v for k, v in os.environ.items() if k not in ('REENG_MCP_TOKEN', 'RECALL_MCP_TOKEN')}
+        env['REENG_DATA'] = data
+        script = os.path.join(_HERE, 'reeng_ingest.py')
+        removed_flag = '--' + '-'.join(('insecure', 'no', 'auth'))  # in parts: a repo search for it finds no use
+        for cmd in ('mcp-serve', 'realtime-serve'):
+            r = subprocess.run(
+                [sys.executable, script, cmd, '--host', '127.0.0.1', '--port', '0'],
+                env=env, capture_output=True, text=True, timeout=60,
+            )
+            self.assertEqual(r.returncode, 2, cmd)
+            self.assertIn('REENG_MCP_TOKEN=<token>', r.stderr, cmd)
+            self.assertIn('Authorization: Bearer <token>', r.stderr, cmd)
+            self.assertNotIn('Traceback', r.stderr, cmd)
+            r = subprocess.run(
+                [sys.executable, script, cmd, removed_flag, '--port', '0'],
+                env=env, capture_output=True, text=True, timeout=60,
+            )
+            self.assertEqual(r.returncode, 2, cmd)
+            self.assertIn(f'unrecognized arguments: {removed_flag}', r.stderr, cmd)
 
 
 if __name__ == '__main__':

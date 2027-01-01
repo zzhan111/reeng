@@ -50,6 +50,33 @@ def same_secret(given: str, expected: str) -> bool:
     return hmac.compare_digest(_utf8(given), _utf8(expected))
 
 
+def header_safe(text: str) -> bool:
+    """True when every character is printable ASCII (0x21-0x7E), so the text can go into a header unchanged."""
+    return all('!' <= ch <= '~' for ch in text)
+
+
+def _split_https_url(url: Any) -> urllib.parse.SplitResult | None:
+    """Parse an absolute https URL that is safe to redirect to, or return None.
+
+    The character check runs before `urlsplit`, which silently drops TAB, CR and LF, so a URL holding CRLF would
+    otherwise parse as a clean one and still reach the Location header unchanged.
+    """
+    if not isinstance(url, str) or not header_safe(url) or '\\' in url or '#' in url:
+        return None
+    try:
+        split = urllib.parse.urlsplit(url)
+        split.port  # noqa: B018 - raises ValueError on a malformed port
+    except ValueError:
+        return None
+    if split.scheme != 'https' or not split.hostname or '@' in split.netloc:
+        return None
+    return split
+
+
+def _origin(split: urllib.parse.SplitResult) -> tuple[str, str, int]:
+    return split.scheme, (split.hostname or '').lower(), split.port or 443
+
+
 def _oauth_error(status: int, code: str, desc: str) -> tuple[int, dict[str, Any]]:
     return status, {'error': code, 'error_description': desc}
 
@@ -69,8 +96,14 @@ class OAuthShim:
         self._passcode = approver_secret
         self._key = hmac.new(approver_secret.encode('utf-8'), b'reeng-oauth-v1', hashlib.sha256).digest()
         self.public_base_url = (public_base_url or '').strip().rstrip('/') or None
-        prefixes = tuple(str(p).strip() for p in (redirect_prefixes or ()) if str(p).strip())
-        self.redirect_prefixes = prefixes or DEFAULT_REDIRECT_PREFIXES
+        prefixes = tuple(p.strip() if isinstance(p, str) else p for p in (redirect_prefixes or ()))
+        self.redirect_prefixes = tuple(p for p in prefixes if p != '') or DEFAULT_REDIRECT_PREFIXES
+        self._prefix_parts: list[tuple[tuple[str, str, int], str]] = []
+        for p in self.redirect_prefixes:
+            split = _split_https_url(p)
+            if split is None or split.query:
+                raise ValueError(f'oauth redirect_prefixes entry {p!r} must be an https URL without query or fragment')
+            self._prefix_parts.append((_origin(split), split.path))
         self._used_codes: dict[str, float] = {}
         self._lock = threading.Lock()
 
@@ -129,8 +162,21 @@ class OAuthShim:
         }
 
     # ---- dynamic client registration (RFC 7591) -----------------------
-    def _redirect_ok(self, uri: str) -> bool:
-        return isinstance(uri, str) and any(uri.startswith(p) for p in self.redirect_prefixes)
+    def _redirect_ok(self, uri: Any) -> bool:
+        """Allowlist check for a redirect URI: same scheme, host and port as a prefix, path on a segment boundary."""
+        split = _split_https_url(uri)
+        if split is None:
+            return False
+        if any(seg.lower().replace('%2e', '.') in ('.', '..') for seg in split.path.split('/')):
+            return False
+        origin = _origin(split)
+        for p_origin, p_path in self._prefix_parts:
+            if origin != p_origin:
+                continue
+            base = p_path.rstrip('/')
+            if not base or split.path == p_path or split.path.startswith(base + '/'):
+                return True
+        return False
 
     def register(self, body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
         uris = body.get('redirect_uris')
@@ -157,6 +203,9 @@ class OAuthShim:
             return None, 'unknown or expired client_id'
         if params.get('redirect_uri') not in client.get('ru', []):
             return None, 'redirect_uri not registered for this client'
+        # Clients registered before this check existed still carry their redirect_uri in a 10-year client_id
+        if not self._redirect_ok(params.get('redirect_uri')):
+            return None, 'redirect_uri not allowed'
         if params.get('response_type') != 'code':
             return None, 'response_type must be code'
         if not params.get('code_challenge') or params.get('code_challenge_method') != 'S256':

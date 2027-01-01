@@ -10,6 +10,7 @@
   "cloud_speaker_write": false,
   "rate_limit_rpm": 60,
   "write_rate_limit_rpm": 10,
+  "trusted_proxy_header": "none",
   "oauth": {
     "enabled": true,
     "label": "client_a",

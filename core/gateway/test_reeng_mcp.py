@@ -6,10 +6,14 @@ import hashlib
 import http.client
 import json
 import os
+import re
+import socket
 import sqlite3
+import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 import urllib.error
 import urllib.parse
@@ -58,6 +62,28 @@ def _http_req(
         with err:
             body = err.read()
             return err.code, {k.lower(): v for k, v in err.headers.items()}, body
+
+
+def _raw_http(
+    port: int,
+    method: str,
+    target: str,
+    body: bytes = b'',
+    headers: tuple[tuple[str, str], ...] = (),
+    host: str = '127.0.0.1',
+) -> tuple[int, list[str], bytes]:
+    """One request over a bare socket, so repeated headers go out as written and response header lines come back
+    exactly as the server wrote them (http.client would merge or reject them)."""
+    lines = [f'{method} {target} HTTP/1.1', 'Host: x', f'Content-Length: {len(body)}', 'Connection: close']
+    lines += [f'{k}: {v}' for k, v in headers]
+    with socket.create_connection((host, port), timeout=5) as sock:
+        sock.sendall(('\r\n'.join(lines) + '\r\n\r\n').encode('latin-1') + body)
+        out = b''
+        while chunk := sock.recv(65536):
+            out += chunk
+    head, _, resp_body = out.partition(b'\r\n\r\n')
+    head_lines = head.decode('latin-1').split('\r\n')
+    return int(head_lines[0].split(' ')[1]), head_lines[1:], resp_body
 
 
 BASE_UTC_MS = 1796601600_000  # 2026-12-07T00:00:00Z
@@ -779,6 +805,73 @@ class ReEngMCPTests(unittest.TestCase):
             srv.shutdown()
             srv.server_close()
 
+    def test_a_server_without_tokens_rejects_every_request(self) -> None:
+        # Fail closed: the gateway used to let every request through when it had no token configured
+        srv = ReEngRealtimeServer(('127.0.0.1', 0), db_path=self.db_path, allow_write=True)
+        port = srv.server_address[1]
+        base = f'http://127.0.0.1:{port}'
+        th = threading.Thread(target=srv.serve_forever, kwargs={'poll_interval': 0.05}, daemon=True)
+        th.start()
+        try:
+            for method, path, payload in (
+                ('GET', '/v1/vault/parity', None),
+                ('POST', '/v1/sensors/spans', {'spans': []}),
+                ('POST', '/mcp', {'jsonrpc': '2.0', 'id': 1, 'method': 'ping'}),
+            ):
+                for headers in ({}, {'Authorization': 'Bearer '}, {'X-API-Key': ''}):
+                    st, hdrs, _ = _http_req(method, base + path, payload, headers=headers)
+                    self.assertEqual(st, 401, (path, headers))
+                    self.assertEqual(hdrs.get('www-authenticate'), 'Bearer realm="reeng-mcp"', path)
+            st, _, raw = _http_req('GET', f'{base}/health')
+            self.assertEqual(st, 200)
+            self.assertTrue(json.loads(raw.decode('utf-8'))['ok'])
+        finally:
+            srv.shutdown()
+            srv.server_close()
+
+    def test_http_transport_cli_refuses_to_run_without_a_token(self) -> None:
+        # Run the script the way the docs do; 127.0.0.1 used to be served without a token
+        script = os.path.join(_CORE_DIR, 'gateway', 'reeng_mcp.py')
+        env = {k: v for k, v in os.environ.items() if k not in ('REENG_MCP_TOKEN', 'RECALL_MCP_TOKEN')}
+        cmd = [sys.executable, script, '--db', self.db_path, '--transport', 'http', '--host', '127.0.0.1']
+
+        res = subprocess.run([*cmd, '--port', '0'], env=env, capture_output=True, text=True, timeout=60)
+        self.assertEqual(res.returncode, 2)
+        self.assertIn('needs a Bearer token', res.stderr)
+        self.assertIn('REENG_MCP_TOKEN=<token>', res.stderr)
+
+        with socket.socket() as s:
+            s.bind(('127.0.0.1', 0))
+            port = s.getsockname()[1]
+        base = f'http://127.0.0.1:{port}'
+        token = 'cli_test_tok_123'
+        proc = subprocess.Popen(
+            [*cmd, '--port', str(port)], env={**env, 'REENG_MCP_TOKEN': token},
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+        try:
+            deadline = time.monotonic() + 30
+            while True:
+                try:
+                    if _http_req('GET', f'{base}/health')[0] == 200:
+                        break
+                except OSError:
+                    pass
+                self.assertIsNone(proc.poll(), 'server exited before it was up')
+                self.assertLess(time.monotonic(), deadline, 'server did not come up')
+                time.sleep(0.1)
+            list_tools = {'jsonrpc': '2.0', 'id': 1, 'method': 'tools/list'}
+            for hdrs in ({}, {'Authorization': 'Bearer wrong'}, {'X-API-Key': 'wrong'}):
+                with self.subTest(headers=hdrs):
+                    self.assertEqual(_http_req('POST', f'{base}/mcp', list_tools, headers=hdrs)[0], 401)
+            st, _, raw = _http_req('POST', f'{base}/mcp', list_tools, headers={'Authorization': f'Bearer {token}'})
+            self.assertEqual(st, 200)
+            names = {t['name'] for t in json.loads(raw.decode('utf-8'))['result']['tools']}
+            self.assertIn('reeng_search', names)
+        finally:
+            proc.terminate()
+            proc.wait(timeout=10)
+
     def test_streamable_http_rate_limit_and_token_file(self) -> None:
         tok_json = os.path.join(self.tmp.name, 'mcp_gateway.json')
         with open(tok_json, 'w', encoding='utf-8') as fh:
@@ -979,6 +1072,235 @@ class ReEngMCPTests(unittest.TestCase):
                 ('127.0.0.1', 0), db_path=self.db_path, auth_tokens={'amp': 'x'},
                 mcp_profile='cloud', oauth_config={'label': 'client_a'},
             )
+
+    def _start_gateway(self, host: str = '127.0.0.1', **kw: object) -> tuple[ReEngRealtimeServer, int]:
+        srv = ReEngRealtimeServer((host, 0), db_path=self.db_path, mcp_profile='cloud', mcp_only=True, **kw)
+        th = threading.Thread(target=srv.serve_forever, kwargs={'poll_interval': 0.05}, daemon=True)
+        th.start()
+        self.addCleanup(srv.server_close)
+        self.addCleanup(srv.shutdown)
+        return srv, srv.server_address[1]
+
+    def test_oauth_redirect_uri_with_control_characters_never_reaches_location(self) -> None:
+        srv, port = self._start_gateway(
+            auth_tokens={'client_a': 'client_a_secret_tok'}, oauth_config={'label': 'client_a'},
+        )
+        assert srv.oauth is not None
+        pkce = {'response_type': 'code', 'code_challenge': 'c' * 43, 'code_challenge_method': 'S256', 'state': 's'}
+        form = (('Content-Type', 'application/x-www-form-urlencoded'),)
+
+        def injected(head: list[str]) -> bool:
+            return (any(h.lower().startswith('set-cookie') for h in head)
+                    or sum(h.lower().startswith('location:') for h in head) > 1
+                    or any('\r' in h or '\n' in h for h in head))
+
+        payloads = [f'https://claude.ai/cb{tail}' for tail in (
+            '\r\nSet-Cookie: pwn=1', '\nSet-Cookie: pwn=1', '\rSet-Cookie: pwn=1',
+            '\x00', '\t', ' ', '\x7f', '\u0085', '\u2028', 'é',
+        )] + ['https://claude.ai\\@evil.example/cb']
+        for p in payloads:
+            with self.subTest(redirect_uri=p):
+                srv._oauth_buckets.clear()  # keep the 20/min OAuth limit out of this test
+                st, _, body = _raw_http(port, 'POST', '/register', json.dumps({'redirect_uris': [p]}).encode(),
+                                        (('Content-Type', 'application/json'),))
+                self.assertEqual(st, 400)
+                self.assertEqual(json.loads(body)['error'], 'invalid_redirect_uri')
+                # a client registered before the fix still holds the bad URI in its signed client_id
+                legacy = {'client_id': srv.oauth._sign('client', {'ru': [p], 'name': 'legacy'}, 3600),
+                          'redirect_uri': p, **pkce}
+                st, _, _ = _raw_http(port, 'GET', '/authorize?' + urllib.parse.urlencode(legacy))
+                self.assertEqual(st, 400)
+                st, head, _ = _raw_http(port, 'POST', '/authorize', urllib.parse.urlencode(
+                    {**legacy, 'passcode': 'client_a_secret_tok'}).encode(), form)
+                self.assertEqual(st, 400)
+                self.assertFalse(any(h.lower().startswith('location') for h in head), head)
+                self.assertFalse(injected(head), head)
+
+        for cb, state, sep in (
+            ('https://claude.ai/api/mcp/auth_callback', 'st8', '?'),
+            ('https://claude.ai/cb?x=1', 'st8', '&'),
+            ('https://claude.ai/api/mcp/auth_callback', 'a\r\nSet-Cookie: x', '?'),
+        ):
+            with self.subTest(control=cb, state=state):
+                srv._oauth_buckets.clear()
+                st, _, body = _raw_http(port, 'POST', '/register', json.dumps({'redirect_uris': [cb]}).encode(),
+                                        (('Content-Type', 'application/json'),))
+                self.assertEqual(st, 201)
+                params = {'client_id': json.loads(body)['client_id'], 'redirect_uri': cb, **pkce, 'state': state}
+                st, head, _ = _raw_http(port, 'POST', '/authorize', urllib.parse.urlencode(
+                    {**params, 'passcode': 'client_a_secret_tok'}).encode(), form)
+                self.assertEqual(st, 302)
+                self.assertFalse(injected(head), head)
+                locs = [h.split(':', 1)[1].strip() for h in head if h.lower().startswith('location:')]
+                self.assertEqual(len(locs), 1)
+                self.assertTrue(locs[0].startswith(cb + sep + 'code='), locs[0])
+                self.assertEqual(urllib.parse.parse_qs(urllib.parse.urlsplit(locs[0]).query)['state'], [state])
+
+    def test_oauth_redirect_uri_matches_prefixes_on_host_and_path_boundaries(self) -> None:
+        srv, port = self._start_gateway(
+            auth_tokens={'client_a': 'client_a_secret_tok'},
+            oauth_config={'label': 'client_a', 'redirect_prefixes': [
+                'https://claude.ai/', 'https://claude.com/', 'https://app.example.com', 'https://app.example.com/api',
+            ]},
+        )
+        assert srv.oauth is not None
+        for uri in ('https://claude.ai/api/mcp/auth_callback', 'https://CLAUDE.ai/cb', 'https://claude.com/x',
+                    'https://app.example.com/cb', 'https://app.example.com:443/cb', 'https://app.example.com/api/cb'):
+            self.assertTrue(srv.oauth._redirect_ok(uri), uri)
+        for uri in ('http://claude.ai/cb', 'https://claude.ai.evil.example/cb', 'https://app.example.com.evil.example/cb',
+                    'https://claude.ai@evil.example/cb', 'https://app.example.com:8443/cb', 'https://claude.ai/cb#x',
+                    'https://claude.ai/cb#', 'https://claude.ai/../x', 'https://claude.ai/a/%2E%2e/x', '/cb',
+                    'https://:443/cb', 'https:///cb', 'javascript:alert(1)'):
+            self.assertFalse(srv.oauth._redirect_ok(uri), uri)
+        for bad in ([123], [None]):
+            st, _, body = _raw_http(port, 'POST', '/register', json.dumps({'redirect_uris': bad}).encode(),
+                                    (('Content-Type', 'application/json'),))
+            self.assertEqual((st, json.loads(body)['error']), (400, 'invalid_redirect_uri'))
+        st, _, _ = _raw_http(port, 'POST', '/register', json.dumps(
+            {'redirect_uris': ['https://app.example.com.evil.example/cb']}).encode(),
+            (('Content-Type', 'application/json'),))
+        self.assertEqual(st, 400)
+
+        api_only, _ = self._start_gateway(
+            auth_tokens={'client_a': 't'}, oauth_config={'label': 'client_a', 'redirect_prefixes': ['https://claude.ai/api/']},
+        )
+        assert api_only.oauth is not None
+        self.assertTrue(api_only.oauth._redirect_ok('https://claude.ai/api/cb'))
+        self.assertFalse(api_only.oauth._redirect_ok('https://claude.ai/apix/cb'))
+        defaults, _ = self._start_gateway(
+            auth_tokens={'client_a': 't'}, oauth_config={'label': 'client_a', 'redirect_prefixes': []},
+        )
+        assert defaults.oauth is not None
+        self.assertEqual(defaults.oauth.redirect_prefixes, ('https://claude.ai/', 'https://claude.com/'))
+        for prefixes in (['http://claude.ai/'], ['claude.ai'], ['https://claude.ai/?a=1'], ['https://claude.ai/a\r\nb']):
+            with self.subTest(prefixes=prefixes), self.assertRaises(ValueError):
+                ReEngRealtimeServer(('127.0.0.1', 0), db_path=self.db_path, auth_tokens={'client_a': 't'},
+                                    oauth_config={'label': 'client_a', 'redirect_prefixes': prefixes})
+
+    def test_client_ip_ignores_proxy_headers_by_default(self) -> None:
+        srv, port = self._start_gateway(
+            auth_tokens={'client_a': 'client_a_secret_tok'}, oauth_config={'label': 'client_a'}, rate_limit_rpm=5,
+        )
+
+        def spoof(i: int) -> tuple[tuple[str, str], ...]:
+            return (('CF-Connecting-IP', f'198.51.100.{i % 256}'), ('X-Forwarded-For', f'203.0.113.{i % 256}'),
+                    ('Content-Type', 'application/x-www-form-urlencoded'))
+
+        results = [_raw_http(port, 'POST', '/token', b'grant_type=x', spoof(i)) for i in range(25)]
+        self.assertEqual([r[0] for r in results], [401] * 20 + [429] * 5)
+        retry = [h for h in results[20][1] if h.lower().startswith('retry-after:')]
+        self.assertGreaterEqual(int(retry[0].split(':')[1]), 1)
+        more = {_raw_http(port, 'POST', '/token', b'grant_type=x', spoof(i))[0] for i in range(25, 325)}
+        self.assertEqual(more, {429})
+        self.assertEqual(list(srv._oauth_buckets), ['127.0.0.1'])
+
+        codes = []
+        for i in range(6):
+            st, _, body = _raw_http(
+                port, 'POST', '/mcp', json.dumps({'jsonrpc': '2.0', 'id': i, 'method': 'ping'}).encode(),
+                (('Authorization', 'Bearer client_a_secret_tok'), ('Content-Type', 'application/json'),
+                 ('Accept', 'application/json, text/event-stream')) + spoof(i)[:2],
+            )
+            codes.append(st)
+        self.assertEqual(codes, [200] * 5 + [429])
+        self.assertEqual(json.loads(body)['error'], 'rate_limit_exceeded')
+        self.assertEqual(list(srv._rate_buckets), ['127.0.0.1'])
+        self.assertEqual({e['client_ip'] for e in srv.mcp_audit_events}, {'127.0.0.1'})
+
+    def test_trusted_proxy_header_cf_connecting_ip(self) -> None:
+        for bad in ('x-forwarded-for', 'true', True, 1, None):
+            with self.subTest(value=bad), self.assertRaises(ValueError):
+                ReEngRealtimeServer(('127.0.0.1', 0), db_path=self.db_path, auth_token='t',
+                                    trusted_proxy_header=bad)  # type: ignore[arg-type]
+        srv, port = self._start_gateway(
+            auth_tokens={'client_a': 'client_a_secret_tok'}, oauth_config={'label': 'client_a'},
+            trusted_proxy_header=' CF-Connecting-IP ',
+        )
+        self.assertEqual(srv.trusted_proxy_header, 'cf-connecting-ip')
+
+        def token(*hdrs: tuple[str, str]) -> int:
+            return _raw_http(port, 'POST', '/token', b'grant_type=x',
+                             (('Content-Type', 'application/x-www-form-urlencoded'),) + hdrs)[0]
+
+        self.assertEqual([token(('CF-Connecting-IP', '198.51.100.7')) for _ in range(21)], [401] * 20 + [429])
+        self.assertEqual(token(('CF-Connecting-IP', '198.51.100.8')), 401)
+        # X-Forwarded-For plays no part in this mode
+        self.assertEqual({token(('CF-Connecting-IP', '198.51.100.7'), ('X-Forwarded-For', f'203.0.113.{i}'))
+                          for i in range(3)}, {429})
+        before = set(srv._oauth_buckets)
+        for value in ('not-an-ip', '198.51.100.9, 198.51.100.10', '999.1.1.1', ''):
+            token(('CF-Connecting-IP', value))
+        token()
+        self.assertEqual(set(srv._oauth_buckets) - before, {'127.0.0.1'})
+        self.assertEqual(len(srv._oauth_buckets['127.0.0.1']), 5)
+        token(('CF-Connecting-IP', '2001:DB8::1'))
+        token(('CF-Connecting-IP', '2001:db8:0::1'))
+        self.assertEqual(len(srv._oauth_buckets['2001:db8::1']), 2)
+
+        # a peer that is not loopback is not a local proxy, so its headers are not trusted
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+                probe.connect(('192.0.2.1', 9))
+                lan_ip = probe.getsockname()[0]
+        except OSError:
+            lan_ip = ''
+        if not lan_ip or lan_ip.startswith('127.'):
+            self.skipTest('no non-loopback IPv4 address on this machine')
+        wide, wide_port = self._start_gateway(
+            host='0.0.0.0', auth_token='wide_tok', trusted_proxy_header='cf-connecting-ip',
+        )
+        st, _, _ = _raw_http(
+            wide_port, 'POST', '/mcp', json.dumps({'jsonrpc': '2.0', 'id': 1, 'method': 'ping'}).encode(),
+            (('Authorization', 'Bearer wide_tok'), ('Content-Type', 'application/json'),
+             ('CF-Connecting-IP', '198.51.100.11')), host=lan_ip,
+        )
+        self.assertEqual(st, 200)
+        self.assertEqual([e['client_ip'] for e in wide.mcp_audit_events], [lan_ip])
+
+    def test_trusted_proxy_header_x_forwarded_for_rightmost(self) -> None:
+        srv, port = self._start_gateway(
+            auth_tokens={'client_a': 'client_a_secret_tok'}, oauth_config={'label': 'client_a'},
+            trusted_proxy_header='x-forwarded-for-rightmost',
+        )
+
+        def token(*hdrs: tuple[str, str]) -> int:
+            return _raw_http(port, 'POST', '/token', b'grant_type=x',
+                             (('Content-Type', 'application/x-www-form-urlencoded'),) + hdrs)[0]
+
+        codes = [token(('X-Forwarded-For', f'6.6.6.{i}, 198.51.100.20')) for i in range(21)]
+        self.assertEqual(codes, [401] * 20 + [429])
+        self.assertEqual(list(srv._oauth_buckets), ['198.51.100.20'])
+        token(('X-Forwarded-For', '192.0.2.1'), ('X-Forwarded-For', '198.51.100.21'))
+        self.assertIn('198.51.100.21', srv._oauth_buckets)
+        self.assertNotIn('192.0.2.1', srv._oauth_buckets)
+        token(('CF-Connecting-IP', '198.51.100.22'))
+        token(('X-Forwarded-For', '198.51.100.23,'))
+        self.assertEqual(set(srv._oauth_buckets), {'198.51.100.20', '198.51.100.21', '127.0.0.1'})
+        self.assertEqual(len(srv._oauth_buckets['127.0.0.1']), 2)
+
+    def test_cloudflared_template_forwards_oauth_paths_only(self) -> None:
+        tpl = os.path.join(os.path.dirname(__file__), '..', '..', 'config', 'cloudflared-mcp.example.yml')
+        with open(tpl, encoding='utf-8') as fh:
+            paths = [ln.split('path:', 1)[1].strip() for ln in fh if ln.strip().startswith('path:')]
+        self.assertEqual(len(paths), 1)
+        rule = re.compile(paths[0])
+        for p in ('/mcp', '/mcp/', '/health', '/health/', '/register', '/authorize', '/token',
+                  '/.well-known/oauth-protected-resource', '/.well-known/oauth-protected-resource/',
+                  '/.well-known/oauth-protected-resource/mcp', '/.well-known/oauth-authorization-server'):
+            self.assertTrue(rule.fullmatch(p), p)
+        for p in ('/', '/v1/events', '/v1/realtime', '/mcpx', '/mcp/x', '/registerx', '/x/register', '/tokens',
+                  '/.well-known/oauth-protected-resource/other', '/.well-known/openid-configuration',
+                  '/.well-knownXoauth-authorization-server', '/MCP', '/register%0A', '/register\n'):
+            self.assertFalse(rule.fullmatch(p), p)
+        # every path the template forwards reaches a handler when OAuth is on, and stays 404 when it is off
+        _, on_port = self._start_gateway(auth_tokens={'client_a': 't'}, oauth_config={'label': 'client_a'})
+        _, off_port = self._start_gateway(auth_token='t')
+        for method, p in (('GET', '/.well-known/oauth-protected-resource'),
+                          ('GET', '/.well-known/oauth-protected-resource/mcp'),
+                          ('GET', '/.well-known/oauth-authorization-server'), ('GET', '/authorize'),
+                          ('POST', '/register'), ('POST', '/token')):
+            self.assertNotEqual(_raw_http(on_port, method, p)[0], 404, p)
+            self.assertEqual(_raw_http(off_port, method, p)[0], 404, p)
 
     def test_cloud_speaker_write_guardrails_and_audit(self) -> None:
         locked_sid = self._insert_locked_private_scene()

@@ -327,12 +327,12 @@ class L2AndWorkerTests(unittest.TestCase):
         self.assertEqual(worker.schedule_l1_windows(self.con)['dates'], ['2026-12-14', '2026-12-15'])
 
     def test_the_model_names_people_by_parts_of_their_label(self) -> None:
-        names = {'spk:self': '机主', 'spk:person:laoda': '老大', 'spk:win:2': '说话人 2', 'spk:win:240': '说话人 240',
+        names = {'spk:self': '机主', 'spk:person:b': '张三', 'spk:win:2': '说话人 2', 'spk:win:240': '说话人 240',
                  'spk:wincl:6': '电脑说话人 6', 'spk:mobile:iphone:6': '手机说话人 6'}
         for text, want in {
             'spk:win:2': 'spk:win:2',
-            '老大': 'spk:person:laoda',
-            '疑似:老大': 'spk:person:laoda',
+            '张三': 'spk:person:b',
+            '疑似:张三': 'spk:person:b',
             '机主': 'spk:self',
             '我': 'spk:self',
             '说话人 2 (spk:win:2)': 'spk:win:2',
@@ -372,7 +372,7 @@ class L2AndWorkerTests(unittest.TestCase):
                     'text_clean': text,
                 }
                 for i, (ref, text) in enumerate(
-                    (('spk:person:laoda', '就定二档报价方案，按这个来做'), ('spk:win:2', '好的我下午把报价表发出来')), 1
+                    (('spk:person:b', '就定二档报价方案，按这个来做'), ('spk:win:2', '好的我下午把报价表发出来')), 1
                 )
             ],
         }
@@ -388,7 +388,7 @@ class L2AndWorkerTests(unittest.TestCase):
                     {
                         'statement': '采用二档报价',
                         'rationale': None,
-                        'decided_by': ['老大', '说话人2', '老大'],
+                        'decided_by': ['张三', '说话人2', '张三'],
                         'scope': '报价',
                         'evidence_indices': [1],
                         **grade,
@@ -422,7 +422,7 @@ class L2AndWorkerTests(unittest.TestCase):
             }
         )
         ext = l2.extract_scene_l2(bundle, llm_client=llm, tz_offset_min=480)
-        self.assertEqual(ext['decisions'][0]['decided_by'], ['spk:person:laoda', 'spk:win:2'])
+        self.assertEqual(ext['decisions'][0]['decided_by'], ['spk:person:b', 'spk:win:2'])
         self.assertEqual((ext['commitments'][0]['promisor'], ext['commitments'][0]['promisee']), ('spk:win:2', '团队'))
         self.assertEqual(
             (ext['action_items'][0]['owner_ref'], ext['open_questions'][0]['owner_ref']), ('spk:win:2', 'spk:win:2')
